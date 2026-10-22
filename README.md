@@ -257,4 +257,5 @@ Profiling:
 
 Static analysis: `analysis_options.yaml` enables performance lints (const constructors and literals, `use_decorated_box`, `sized_box_for_whitespace`, `avoid_unnecessary_containers`, `unnecessary_lambdas`, `prefer_final_locals`, `unawaited_futures`, `cancel_subscriptions`, `close_sinks`, `avoid_print`). `dart fix --apply` fixes most findings automatically; `flutter analyze` must stay at zero issues.
 #   2 n d - c a r e e r - a p p  
+ #   2 n d - c a r e e r - a p p  
  
