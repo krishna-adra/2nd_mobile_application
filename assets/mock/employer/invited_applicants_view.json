@@ -1,0 +1,60 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "job_title": "Chief Financial Officer",
+    "final_result": [
+      {
+        "professional_id": "2C-PR-900301",
+        "about": "Treasury leader across payments and lending.",
+        "experience": [
+          {
+            "id": 1,
+            "job_title": "Head of Treasury",
+            "company_name": "Harbor Payments",
+            "start_date": "2019-01",
+            "end_date": "Present",
+            "job_location": "Mumbai, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 1,
+            "skill_name": "Treasury",
+            "skill_level": "Expert"
+          }
+        ],
+        "invited_mode": "from BFA",
+        "feedback": "",
+        "applied_status": "not applied"
+      },
+      {
+        "professional_id": "2C-PR-900388",
+        "about": "Group controller with a manufacturing background.",
+        "experience": [
+          {
+            "id": 2,
+            "job_title": "Group Financial Controller",
+            "company_name": "Meridian Industries Ltd.",
+            "start_date": "2017-05",
+            "end_date": "Present",
+            "job_location": "Chennai, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 2,
+            "skill_name": "IFRS",
+            "skill_level": "Advanced"
+          }
+        ],
+        "invited_mode": "from pool page",
+        "feedback": "",
+        "applied_status": "applied"
+      }
+    ]
+  }
+}

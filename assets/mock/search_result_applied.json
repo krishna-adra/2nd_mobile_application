@@ -1,0 +1,50 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "job_details": [
+      {
+        "id": 9008,
+        "job_title": "Business Development Head",
+        "company_name": "Zerodha Partners",
+        "created_at": "2026-10-18 10:01:00",
+        "job_overview": "Drive sales and channel partnerships for an industrial automation provider across India.",
+        "job_desc": "<p>Seeking an experienced leader to drive sales and channel partnerships, focused on OEM and dealer network expansion.</p><ul><li>Own regional distributor onboarding</li><li>Deliver revenue targets</li><li>Mentor a small team</li></ul><p>Reports to the managing director &amp; works with the board.</p>",
+        "workplace_type": "On-site",
+        "work_schedule": "Monday to Friday",
+        "job_type": "Permanent Full-time",
+        "is_paid": "Y",
+        "pricing_category": "Platinum",
+        "saved_status": "saved",
+        "applied_status": "applied",
+        "application_status": "Not Reviewed",
+        "job_status": "opened",
+        "invited_by_employer": "N",
+        "location": [
+          {
+            "city": "Chennai",
+            "country": "India"
+          }
+        ],
+        "sector": "Corporate Services",
+        "specialisation": "Human Resources",
+        "skills": "Sales Strategy,Negotiation,Operations Management,Leadership",
+        "time_commitment": "<10 hours / week",
+        "timezone": "IST (Asia/Kolkata)",
+        "duration": "0-Select",
+        "employer_type": "Medium (1001 - 5000 employees)",
+        "company_description": "A growing industrial automation provider serving manufacturers across India.",
+        "annual_compensation": "150000",
+        "currency": "INR",
+        "required_resume": "N",
+        "required_cover_letter": "N",
+        "user_resume": "resume-sample.pdf",
+        "questions": [],
+        "profile_percentage": 72,
+        "total_count": 3,
+        "applied_on": "Fri, 24 Jul 2026 04:49:06 GMT"
+      }
+    ]
+  }
+}

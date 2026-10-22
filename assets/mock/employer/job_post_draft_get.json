@@ -1,0 +1,88 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "jobs": [
+      {
+        "job": {
+          "id": 201,
+          "job_title": "Chief Financial Officer",
+          "job_status": "drafted",
+          "created_at": "Sun, 18 Oct 2026 08:48:00 GMT",
+          "city": "Bengaluru",
+          "about_company": "",
+          "job_overview": "Lead the chief financial officer function for a growing analytics company and partner with the leadership team on planning and reporting.",
+          "workplace_type": "Hybrid",
+          "time_commitment": "10-20 hours / week",
+          "timezone": "IST - Indian Standard Time (India)",
+          "job_type": "Contract",
+          "duration": "6-Months",
+          "candidate_experience": "25 Yrs +",
+          "is_paid": "Y",
+          "currency": "INR",
+          "annual_compensation": "25 Lakh - 35 Lakh",
+          "work_schedule": "Flexible",
+          "skills": "Budgeting,Strategic Planning",
+          "specialisation": "Finance & Accounting",
+          "job_desc": "<p><strong>The role</strong></p><p>We are hiring for this role to own planning, delivery and reporting across the business during our next stage of growth. We are hiring for this role to own planning, delivery and reporting across the business during our next stage of growth. </p><ul><li>Build and track the annual plan</li><li>Lead stakeholder conversations</li></ul>",
+          "required_resume": "Y",
+          "required_cover_letter": "N",
+          "receive_notification": "Y",
+          "location": [
+            {
+              "city": "Bengaluru",
+              "country": "India"
+            }
+          ],
+          "question_list": [
+            {
+              "custom_pre_screen_ques": "Are you authorised to work in India without sponsorship?",
+              "id": 1
+            }
+          ],
+          "posted_by": "Priya Nair",
+          "applicants_count": 0
+        },
+        "completed_step": 2
+      },
+      {
+        "job": {
+          "id": 202,
+          "job_title": "VP, Operations",
+          "job_status": "drafted",
+          "created_at": "Sat, 17 Oct 2026 16:20:00 GMT",
+          "city": "Mumbai",
+          "about_company": "",
+          "job_overview": "Lead the vp, operations function for a growing analytics company and partner with the leadership team on planning and reporting.",
+          "workplace_type": "On-site",
+          "time_commitment": "30-40 hours / week",
+          "timezone": "IST - Indian Standard Time (India)",
+          "job_type": "Contract",
+          "duration": "",
+          "candidate_experience": "",
+          "is_paid": "",
+          "currency": "",
+          "annual_compensation": "",
+          "work_schedule": "",
+          "skills": "",
+          "specialisation": "",
+          "job_desc": "",
+          "required_resume": "",
+          "required_cover_letter": "",
+          "receive_notification": "",
+          "location": [
+            {
+              "city": "Mumbai",
+              "country": "India"
+            }
+          ],
+          "question_list": [],
+          "posted_by": "Priya Nair",
+          "applicants_count": 0
+        },
+        "completed_step": 1
+      }
+    ]
+  }
+}

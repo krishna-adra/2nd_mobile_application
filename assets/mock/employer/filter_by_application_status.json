@@ -1,0 +1,20 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "candidates_short_desc": [
+      {
+        "professional_id": "3001",
+        "first_name": "Arjun",
+        "last_name": "Mehta",
+        "job_title": "Head of Treasury",
+        "city": "Mumbai",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Shortlisted"
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "error_code": 0,
+  "message": "Job posted",
+  "success": true,
+  "data": {
+    "job_id": 301,
+    "share_url": "https://example.com/job/chief-financial-officer-301"
+  }
+}

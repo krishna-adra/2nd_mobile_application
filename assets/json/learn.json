@@ -1,0 +1,14 @@
+{
+  "sections": [
+    { "key": "featured", "label": "Featured", "unit": "" },
+    { "key": "live", "label": "Learn live", "unit": "" },
+    { "key": "on_demand", "label": "On demand", "unit": "videos" },
+    { "key": "resources", "label": "Resources", "unit": "guides" },
+    { "key": "perspectives", "label": "Perspectives", "unit": "articles" }
+  ],
+  "community_highlights": [
+    { "key": "discussions", "label": "Discussions" },
+    { "key": "introductions", "label": "Introductions" },
+    { "key": "meetups", "label": "Meetups" }
+  ]
+}

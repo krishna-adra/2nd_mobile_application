@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand blue (AppColors.primary): launcher icon background and native launch colour. splash_background is the mean photo colour under the 0.78 brand wash (Android 12+ system splash and NormalTheme) -->
+    <color name="ic_launcher_background">#1E75BB</color>
+    <color name="splash_background">#3376AC</color>
+    <color name="splash_wash">#C71E75BB</color>
+</resources>

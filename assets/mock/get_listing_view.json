@@ -1,0 +1,227 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "listing_id": 788,
+    "slug": "leadership-coaching",
+    "title": "Leadership coaching",
+    "description": "<p>Four 1:1 sessions with a senior coach to plan your next chapter.</p><p>Choose the slots that suit you.</p>",
+    "target_audience": "Experienced professionals planning a career move.",
+    "category": "expert",
+    "offering_type": "1on1",
+    "format": "online",
+    "pricing": {
+      "inr_base": 4999,
+      "inr_discount_pct": 0,
+      "inr_final": 4999,
+      "usd_base": 99,
+      "usd_discount_pct": 0,
+      "usd_final": 99,
+      "is_free": false
+    },
+    "partner": {
+      "company_name": "2nd Careers"
+    },
+    "media": {
+      "cover_image": "",
+      "images": [
+        "learning/media/coaching-session-1.jpg",
+        "learning/media/coaching-session-2.jpg"
+      ],
+      "videos": [
+        "learning/media/coaching-intro.mp4"
+      ],
+      "attachments": [
+        "learning/media/coaching-workbook.pdf"
+      ]
+    },
+    "registration_detail": [],
+    "availability": {
+      "is_fully_booked": false,
+      "spots_remaining": 11
+    },
+    "show_chatbot_question": true,
+    "questions": [
+      "What would you like to get out of this coaching programme?",
+      "Which role or industry are you planning to move into?",
+      "Anything the coach should know before the first session?"
+    ],
+    "schedule": {
+      "mode": "open-calendar",
+      "total_slots": 12,
+      "available_slots": 12,
+      "is_fully_booked": false,
+      "slots": [
+        {
+          "id": 2001,
+          "slot_index": 1,
+          "date": "2027-03-10",
+          "start_time": "10:00",
+          "end_time": "11:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2002,
+          "slot_index": 2,
+          "date": "2027-03-10",
+          "start_time": "14:00",
+          "end_time": "15:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 2,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2003,
+          "slot_index": 3,
+          "date": "2027-03-10",
+          "start_time": "18:00",
+          "end_time": "19:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2004,
+          "slot_index": 4,
+          "date": "2027-03-10",
+          "start_time": "19:30",
+          "end_time": "20:30",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2005,
+          "slot_index": 5,
+          "date": "2027-03-11",
+          "start_time": "10:00",
+          "end_time": "11:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2006,
+          "slot_index": 6,
+          "date": "2027-03-11",
+          "start_time": "14:00",
+          "end_time": "15:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2007,
+          "slot_index": 7,
+          "date": "2027-03-11",
+          "start_time": "18:00",
+          "end_time": "19:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2008,
+          "slot_index": 8,
+          "date": "2027-03-11",
+          "start_time": "19:30",
+          "end_time": "20:30",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2009,
+          "slot_index": 9,
+          "date": "2027-04-02",
+          "start_time": "10:00",
+          "end_time": "11:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2010,
+          "slot_index": 10,
+          "date": "2027-04-02",
+          "start_time": "14:00",
+          "end_time": "15:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2011,
+          "slot_index": 11,
+          "date": "2027-04-02",
+          "start_time": "18:00",
+          "end_time": "19:00",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        },
+        {
+          "id": 2012,
+          "slot_index": 12,
+          "date": "2027-04-02",
+          "start_time": "19:30",
+          "end_time": "20:30",
+          "timezone": "Asia/Kolkata",
+          "cohort_size": 20,
+          "current_registrations": 0,
+          "session_title": "Coaching session",
+          "session_description": null,
+          "is_booked": false,
+          "available": true
+        }
+      ]
+    }
+  }
+}

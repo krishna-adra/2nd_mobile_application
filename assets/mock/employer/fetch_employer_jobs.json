@@ -1,0 +1,10 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": [
+    { "id": 301, "job_title": "Chief Financial Officer", "job_status": "Open" },
+    { "id": 302, "job_title": "Head of Talent", "job_status": "Open" },
+    { "id": 303, "job_title": "VP, Operations", "job_status": "Applied" }
+  ]
+}

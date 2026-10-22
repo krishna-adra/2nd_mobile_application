@@ -1,0 +1,158 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "job_id": 101,
+    "job_list": [
+      {
+        "id": 101,
+        "job_status": "opened",
+        "job_title": "Chief Financial Officer",
+        "posted_on": "Mon, 12 Oct 2026 09:30:00 GMT",
+        "first_name": "Meera",
+        "last_name": "Kapoor",
+        "email_id": "meera.kapoor@northwind.example",
+        "designation": "Head of Talent",
+        "company_name": "Northwind Labs"
+      },
+      {
+        "id": 102,
+        "job_status": "opened",
+        "job_title": "VP, Operations",
+        "posted_on": "Sat, 03 Oct 2026 11:00:00 GMT",
+        "first_name": "Meera",
+        "last_name": "Kapoor",
+        "email_id": "meera.kapoor@northwind.example",
+        "designation": "Head of Talent",
+        "company_name": "Northwind Labs"
+      },
+      {
+        "id": 103,
+        "job_status": "opened",
+        "job_title": "Director, Legal",
+        "posted_on": "Tue, 08 Sep 2026 08:15:00 GMT",
+        "first_name": "Meera",
+        "last_name": "Kapoor",
+        "email_id": "meera.kapoor@northwind.example",
+        "designation": "Head of Talent",
+        "company_name": "Northwind Labs"
+      }
+    ],
+    "candidates_short_desc": [
+      {
+        "professional_id": "3001",
+        "first_name": "Arjun",
+        "last_name": "Mehta",
+        "job_title": "Head of Treasury",
+        "city": "Mumbai",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Shortlisted"
+      },
+      {
+        "professional_id": "3002",
+        "first_name": "Kavita",
+        "last_name": "Rao",
+        "job_title": "VP, Finance",
+        "city": "Bengaluru",
+        "custom_notes": "Strong on treasury. Ask about ERP timeline.",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Not Reviewed"
+      },
+      {
+        "professional_id": "3003",
+        "first_name": "Sameer",
+        "last_name": "Khan",
+        "job_title": "Director, Financial Planning",
+        "city": "Hyderabad",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Rejected"
+      },
+      {
+        "professional_id": "3004",
+        "first_name": "Lena",
+        "last_name": "Fischer",
+        "job_title": "Group Financial Controller",
+        "city": "Chennai",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Not Reviewed"
+      },
+      {
+        "professional_id": "3005",
+        "first_name": "Neha",
+        "last_name": "Verma",
+        "job_title": "Finance Controller",
+        "city": "Pune",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00"
+      }
+    ],
+    "best_fit_applicants": [
+      {
+        "professional_id": "2C-PR-900117",
+        "job_id": "101",
+        "about": "Finance executive with 18 years in payments and lending. Took two businesses through audit-ready reporting and a Series C raise. Strong treasury, planning and investor relations background.",
+        "experience": [
+          {
+            "id": 1,
+            "job_title": "Chief Financial Officer",
+            "company_name": "Harbor Payments",
+            "start_date": "2020-03",
+            "end_date": "Present",
+            "job_location": "Mumbai, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 1,
+            "skill_name": "Treasury",
+            "skill_level": "Expert"
+          }
+        ],
+        "invite_mode": "from BFA",
+        "is_greyed_out": "N",
+        "employer_best_fit_feedback": {
+          "thumb_type": "strong_match",
+          "selected_options": [
+            "Right seniority level"
+          ],
+          "employer_candidate_feedback_text": ""
+        }
+      },
+      {
+        "professional_id": "2C-PR-900242",
+        "job_id": "101",
+        "about": "Led finance for a 1,200-person manufacturer across five plants. Rebuilt budgeting, cut close from 12 days to 6, and ran the ERP rollout end to end.",
+        "experience": [
+          {
+            "id": 2,
+            "job_title": "VP, Finance and Strategy",
+            "company_name": "Meridian Industries Ltd.",
+            "start_date": "2018-07",
+            "end_date": "2025-09",
+            "job_location": "Pune, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 2,
+            "skill_name": "Financial Planning",
+            "skill_level": "Expert"
+          }
+        ],
+        "invite_mode": "from BFA",
+        "is_greyed_out": "N"
+      }
+    ]
+  }
+}

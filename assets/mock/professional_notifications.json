@@ -1,0 +1,35 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "id": 1001,
+      "msg": "AI Copilot is now live. Visit <a href=\"/professional/learning\">Learn</a> to view details and register.",
+      "relative_time": "2 hours ago",
+      "view_status": "N",
+      "created_at": "Sun, 18 Oct 2026 08:00:00 GMT"
+    },
+    {
+      "id": 1002,
+      "msg": "Your application for Business Development Head was viewed.",
+      "relative_time": "5 hours ago",
+      "view_status": "N",
+      "created_at": "Sun, 18 Oct 2026 05:00:00 GMT"
+    },
+    {
+      "id": 1003,
+      "msg": "Word Split Test is now available. Visit Learn to register.",
+      "relative_time": "2 days ago",
+      "view_status": "Y",
+      "created_at": "Fri, 16 Oct 2026 08:00:00 GMT"
+    },
+    {
+      "id": 1004,
+      "msg": "Founder Connect starts Friday at 6:00 PM.",
+      "relative_time": "3 days ago",
+      "view_status": "Y",
+      "created_at": "Thu, 15 Oct 2026 08:00:00 GMT"
+    }
+  ]
+}

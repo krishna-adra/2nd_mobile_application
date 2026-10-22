@@ -1,0 +1,460 @@
+{
+  "_note": "Invented fixtures. status = /get_checkout_status data; expect = per plan tab, the web PricingCard result (button label, enabled, is the current plan, cancel button: hidden|available|cancelled|one_time). upgrade = the footer reads \"Upgrade to <plan>\" (a higher plan while a plan runs; the web label is \"Subscribe\").",
+  "cases": [
+    {
+      "name": "active Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "active",
+        "remaining_days": 42,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": false,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "available",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "trialing Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "trialing",
+        "remaining_days": 30,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": false,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "available",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "active Premium last week",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "active",
+        "remaining_days": 5,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "available",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "active Premium seven days",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "active",
+        "remaining_days": 7,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "available",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "active Premium cancelled",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "active",
+        "remaining_days": 20,
+        "is_cancelled": "Y",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "cancelled",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "active Premium cancelled last week",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "active",
+        "remaining_days": 3,
+        "is_cancelled": "Y",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "cancelled",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "canceled status Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "canceled",
+        "remaining_days": 20,
+        "is_cancelled": "Y",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "cancelled",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "trial_expired Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "trial_expired",
+        "remaining_days": 0,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        }
+      }
+    },
+    {
+      "name": "expired Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "expired",
+        "remaining_days": 0,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        }
+      }
+    },
+    {
+      "name": "unpaid without plan",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "",
+        "payment_status": "unpaid",
+        "remaining_days": 0,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        }
+      }
+    },
+    {
+      "name": "beta Premium",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Premium",
+        "payment_status": "beta",
+        "remaining_days": 20,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        }
+      }
+    },
+    {
+      "name": "active Basic (sold as Express)",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Basic",
+        "payment_status": "active",
+        "remaining_days": 200,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "one_time",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        },
+        "Platinum": {
+          "label": "Subscribe",
+          "enabled": true,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": true
+        }
+      }
+    },
+    {
+      "name": "active Platinum",
+      "status": {
+        "country": "India",
+        "email_id": "asha.menon@harbour.example",
+        "product_plan": "Platinum",
+        "payment_status": "active",
+        "remaining_days": 300,
+        "is_cancelled": "N",
+        "from_stripe": "N"
+      },
+      "expect": {
+        "Express": {
+          "label": "Subscribe",
+          "enabled": false,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Premium": {
+          "label": "Subscribe",
+          "enabled": false,
+          "current": false,
+          "cancel": "hidden",
+          "upgrade": false
+        },
+        "Platinum": {
+          "label": "Subscribed",
+          "enabled": false,
+          "current": true,
+          "cancel": "available",
+          "upgrade": false
+        }
+      }
+    }
+  ]
+}

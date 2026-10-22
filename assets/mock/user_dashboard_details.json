@@ -1,0 +1,21 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "notification_count": 12,
+    "user_details": [
+      {
+        "first_name": "Vetrivel",
+        "last_name": "P",
+        "email_id": "vetrivel@example.com",
+        "profile_image": "",
+        "profile_percentage": 53,
+        "pricing_category": "Basic",
+        "payment_status": "Active",
+        "is_unlimited_jobs": false,
+        "user_role": "professional"
+      }
+    ]
+  }
+}

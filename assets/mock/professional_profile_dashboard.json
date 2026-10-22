@@ -1,0 +1,64 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "Professional_id": 1,
+    "first_name": "Vetrivel",
+    "last_name": "P",
+    "email_id": "vetrivel@example.com",
+    "contact_number": "",
+    "country_code": "",
+    "city": "Chennai",
+    "state": "",
+    "country": "India",
+    "gender": "Male",
+    "profile_image": "",
+    "pricing_category": "Basic",
+    "profile_percentage": 53,
+    "years_of_experience": 2,
+    "willing_to_relocate": "Yes",
+    "job_type": "Full-time,Advisory",
+    "sector": "Corporate,Startup",
+    "industry_sector": "Software,IT services",
+    "location_preference": "Remote",
+    "functional_specification": "Consulting, Advisory",
+    "mode_of_communication": "Email",
+    "about": "Plumbing professional with a decade of residential and light commercial experience.",
+    "preferences": "",
+    "resume_name": "plumber_resume.pdf",
+    "resume_upload_date": "Mon, 12 Oct 2026 09:30:00 GMT",
+    "resume_parse_error": "",
+    "video_name": "",
+    "show_to_employer": "N",
+    "expert_notes": "",
+    "experience": [
+      {
+        "id": 6359,
+        "job_title": "Journeyman Plumber",
+        "company_name": "Reliable Plumbing & Heating Co.",
+        "job_location": "Springfield, IL",
+        "start_date": "2020-03",
+        "end_date": "",
+        "job_description": "Residential and light commercial installations, repairs and inspections for 15+ service calls a week."
+      },
+      {
+        "id": 6358,
+        "job_title": "Plumbing Apprentice",
+        "company_name": "Midwest Mechanical Contractors",
+        "job_location": "Springfield, IL",
+        "start_date": "2016-06",
+        "end_date": "2020-03",
+        "job_description": ""
+      }
+    ],
+    "education": [],
+    "skills": [
+      { "id": 23502, "skill_name": "Site safety", "skill_level": "Advanced" },
+      { "id": 23503, "skill_name": "Pipe cutting", "skill_level": "Expert" }
+    ],
+    "languages": [],
+    "additional_info": [],
+    "social_link": []
+  }
+}

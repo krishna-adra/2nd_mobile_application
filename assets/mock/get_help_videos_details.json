@@ -1,0 +1,19 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "title": "How to apply and track your applications",
+      "description": "Getting started",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockvideo01\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 2,
+      "title": "Search and filter jobs",
+      "description": "Jobs",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockvideo02\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    }
+  ]
+}

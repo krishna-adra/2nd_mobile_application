@@ -1,0 +1,12 @@
+{
+  "sort_options": [
+    { "value": "default", "label": "Default" },
+    { "value": "asc", "label": "A-Z" },
+    { "value": "desc", "label": "Z-A" }
+  ],
+  "status_options": [
+    { "value": "opened", "label": "Open", "description": "Visible to candidates and accepting applications" },
+    { "value": "closed", "label": "Closed", "description": "Hiring is complete. No new applications" },
+    { "value": "paused", "label": "Paused", "description": "Hidden for now. You can reopen it any time" }
+  ]
+}

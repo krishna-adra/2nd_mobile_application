@@ -1,0 +1,32 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "job_id": 101,
+    "candidates_short_desc": [
+      {
+        "professional_id": "3001",
+        "first_name": "Arjun",
+        "last_name": "Mehta",
+        "job_title": "Head of Treasury",
+        "city": "Mumbai",
+        "custom_notes": "None",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Shortlisted"
+      },
+      {
+        "professional_id": "3002",
+        "first_name": "Kavita",
+        "last_name": "Rao",
+        "job_title": "VP, Finance",
+        "city": "Bengaluru",
+        "custom_notes": "Strong on treasury. Ask about ERP timeline.",
+        "recommended_by": "Default",
+        "applied_on": "2026-10-14 10:00:00",
+        "application_status": "Not Reviewed"
+      }
+    ]
+  }
+}

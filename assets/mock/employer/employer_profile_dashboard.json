@@ -1,0 +1,40 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "company_name": "Northwind Labs",
+    "profile_image": "employer/logo/default_profile_picture.png",
+    "pricing_category": "Premium",
+    "website_url": "northwindlabs.example",
+    "org_type": "Small (251 - 1000 employees)",
+    "city": "Pune",
+    "country": "India",
+    "sector": "Finance",
+    "company_description": "Northwind Labs builds treasury and reconciliation software for mid-sized banks. We are 480 people across Pune and Bengaluru, hiring experienced leaders in finance, operations and engineering.",
+    "hiring_team": [
+      {
+        "user_id": 501,
+        "first_name": "Priya",
+        "last_name": "Nair",
+        "title": "Head of People",
+        "country_code": "91",
+        "phone_number": "9845011204",
+        "email_id": "priya.nair@northwind.example",
+        "role_name": "OWNER",
+        "assigned_jobs_count": 2
+      },
+      {
+        "user_id": 502,
+        "first_name": "Arjun",
+        "last_name": "Mehta",
+        "title": "Talent Partner",
+        "country_code": "91",
+        "phone_number": "9886020318",
+        "email_id": "arjun.mehta@northwind.example",
+        "role_name": "recruiter",
+        "assigned_jobs_count": 1
+      }
+    ]
+  }
+}

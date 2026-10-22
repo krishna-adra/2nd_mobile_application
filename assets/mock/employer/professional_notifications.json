@@ -1,0 +1,28 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "id": 2001,
+      "msg": "Arjun Mehta applied for Chief Financial Officer.",
+      "relative_time": "1 hour ago",
+      "view_status": "N",
+      "created_at": "Sun, 18 Oct 2026 09:00:00 GMT"
+    },
+    {
+      "id": 2002,
+      "msg": "Kavita Rao accepted your invitation to apply for VP, Operations.",
+      "relative_time": "3 hours ago",
+      "view_status": "N",
+      "created_at": "Sun, 18 Oct 2026 07:00:00 GMT"
+    },
+    {
+      "id": 2003,
+      "msg": "Your job post Chief Financial Officer is now live.",
+      "relative_time": "2 days ago",
+      "view_status": "Y",
+      "created_at": "Fri, 16 Oct 2026 10:00:00 GMT"
+    }
+  ]
+}

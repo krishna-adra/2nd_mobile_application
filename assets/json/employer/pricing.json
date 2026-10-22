@@ -1,0 +1,82 @@
+{
+  "year_end_offer": "Year end offer · Oct 8 – Dec 31, 2026",
+  "popular_plan": "Platinum",
+  "assist_price": { "inr": "₹30,000", "usd": "$3,000" },
+  "assist_limit": { "inr": "", "usd": " (limited to two jobs per year)" },
+  "gst_note": "Prices exclude 18% GST.",
+  "plans": [
+    {
+      "title": "Express",
+      "icon": "bolt",
+      "tagline": "For users with limited needs",
+      "billing": "Fixed fee, paid once",
+      "price": { "inr": "₹30,000", "usd": "$1,000" },
+      "unit": { "inr": "* one time", "usd": " one time" },
+      "summary": "1 posting, now 2 · 1 user · for limited needs",
+      "has_offer": true,
+      "features": [
+        { "title": "Job postings: 1, now 2", "note": "Two postings during the year end offer." },
+        { "title": "1 user" },
+        { "title": "Jobs stay open for 365 days" },
+        { "title": "Assisted search is optional at {assist_price} per job{assist_limit}" },
+        { "title": "AI recommended candidates from your applicant pool" }
+      ]
+    },
+    {
+      "title": "Premium",
+      "icon": "workspace",
+      "tagline": "",
+      "billing": "Subscription, billed yearly",
+      "price": { "inr": "₹50,000", "usd": "$5,500" },
+      "unit": { "inr": "* / year", "usd": " / year" },
+      "summary": "6 postings, now unlimited · 2 users",
+      "has_offer": true,
+      "features": [
+        { "title": "Job postings: 6, now unlimited", "note": "Unlimited postings during the year end offer." },
+        { "title": "2 users" },
+        { "title": "Jobs stay open for 365 days" },
+        { "title": "Assisted search is optional at {assist_price} per job{assist_limit}" },
+        { "title": "AI recommended candidates from your applicant pool" }
+      ]
+    },
+    {
+      "title": "Platinum",
+      "icon": "diamond",
+      "tagline": "",
+      "band": "Best for growing teams",
+      "billing": "Subscription, billed yearly",
+      "price": { "inr": "₹1,50,000", "usd": "$15,000" },
+      "unit": { "inr": "* / year", "usd": " / year" },
+      "summary": "12 postings, now unlimited · 5 users",
+      "has_offer": true,
+      "features": [
+        { "title": "Job postings: 12, now unlimited", "note": "Unlimited postings during the year end offer." },
+        { "title": "5 users" },
+        { "title": "Jobs stay open for 365 days" },
+        { "title": "Assisted search for up to 2 jobs included", "note": "More jobs at {assist_price} each{assist_limit}." },
+        { "title": "AI recommended candidates from your applicant pool" },
+        { "title": "Job display priority" }
+      ]
+    }
+  ],
+  "plan_data": {
+    "express": {
+      "base_amount": { "inr": 30000, "usd": 1000 },
+      "assisted": { "min": { "inr": 0, "usd": 0 }, "max": { "inr": 1, "usd": 1 }, "price": { "inr": 30000, "usd": 3000 } },
+      "gst_percentage": 18,
+      "duration": { "is_eligible": false }
+    },
+    "premium": {
+      "base_amount": { "inr": 50000, "usd": 5500 },
+      "assisted": { "min": { "inr": 0, "usd": 0 }, "max": { "inr": 6, "usd": 2 }, "price": { "inr": 30000, "usd": 3000 } },
+      "gst_percentage": 18,
+      "duration": { "is_eligible": true, "min_count": 1, "max_count": 2, "discount": { "inr": 25, "usd": 25 } }
+    },
+    "platinum": {
+      "base_amount": { "inr": 150000, "usd": 15000 },
+      "assisted": { "min": { "inr": 0, "usd": 0 }, "max": { "inr": 10, "usd": 2 }, "price": { "inr": 30000, "usd": 3000 } },
+      "gst_percentage": 18,
+      "duration": { "is_eligible": true, "min_count": 1, "max_count": 2, "discount": { "inr": 25, "usd": 25 } }
+    }
+  }
+}

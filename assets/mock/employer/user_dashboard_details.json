@@ -1,0 +1,23 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "notification_count": 2,
+    "user_details": [
+      {
+        "first_name": "Priya",
+        "last_name": "Nair",
+        "email_id": "priya.nair@northwind.example",
+        "profile_image": "",
+        "profile_percentage": 100,
+        "pricing_category": "Premium",
+        "payment_status": "Active",
+        "is_unlimited_jobs": true,
+        "user_role": "employer",
+        "company_name": "Northwind Labs",
+        "remaining_days": 120
+      }
+    ]
+  }
+}

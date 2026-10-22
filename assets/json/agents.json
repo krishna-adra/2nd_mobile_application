@@ -1,0 +1,19 @@
+{
+  "agents": [
+    {
+      "image": "agent_one",
+      "heading": "2C Job Scout",
+      "desc": "Tell Navi what you’re looking for and get matches curated for your experience, seniority and ambitions.",
+      "btn_name": "Start scouting",
+      "live": true
+    },
+    {
+      "image": "agent_two",
+      "heading": "2C Resume Builder",
+      "desc": "Chat with Navi to build a profile that opens doors to the roles you deserve.",
+      "btn_name": "Notify me",
+      "live": false
+    }
+  ],
+  "thumbs_down_reasons": ["Not my field", "Wrong location", "Already applied", "Expired listing"]
+}

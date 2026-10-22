@@ -1,0 +1,117 @@
+{
+  "job_status": [
+    "Open",
+    "Closed",
+    "Paused"
+  ],
+  "job_category": [
+    "All",
+    "Applied",
+    "Not Reviewed",
+    "Shortlisted",
+    "Rejected",
+    "Contacted",
+    "Hired",
+    "Recommended"
+  ],
+  "sort_options": [
+    {
+      "label": "A-Z",
+      "value": "asc"
+    },
+    {
+      "label": "Z-A",
+      "value": "desc"
+    }
+  ],
+  "invited_filters": [
+    {
+      "label": "All",
+      "mode": ""
+    },
+    {
+      "label": "From Best fit",
+      "mode": "from BFA"
+    },
+    {
+      "label": "From pool page",
+      "mode": "from pool page"
+    }
+  ],
+  "reject_reasons": [
+    "Another candidate selected",
+    "Timing, location and/or availability not align matching our current needs",
+    "Experience and expertise not fully aligned with the role requirements",
+    "Position has been put on hold /cancelled due to business needs",
+    "Others"
+  ],
+  "not_a_match_options": [
+    {
+      "id": "too_little_experience",
+      "label": "Too little experience"
+    },
+    {
+      "id": "wrong_industry_background",
+      "label": "Wrong industry background"
+    },
+    {
+      "id": "skills_do_not_match",
+      "label": "Skills do not match"
+    },
+    {
+      "id": "already_seen_candidate",
+      "label": "Already seen candidate"
+    },
+    {
+      "id": "not_a_cultural_fit",
+      "label": "Not a cultural fit"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "strong_match_options": [
+    {
+      "id": "right_seniority_level",
+      "label": "Right seniority level"
+    },
+    {
+      "id": "strong_industry_experience",
+      "label": "Strong industry experience"
+    },
+    {
+      "id": "skills_closely_match",
+      "label": "Skills closely match"
+    },
+    {
+      "id": "compensation_fits_range",
+      "label": "Compensation fits range"
+    },
+    {
+      "id": "strong_cultural_fit",
+      "label": "Strong cultural fit"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "attachments": {
+    "extensions": [
+      "jpg",
+      "jpeg",
+      "png",
+      "pdf",
+      "docx"
+    ],
+    "max_files": 5,
+    "max_megabytes": 15
+  },
+  "invite_templates": {
+    "link": "Dear {first_name} {last_name},\n\nI hope this email finds you well. I'm pleased to inform you that you've been selected to proceed to the next stage of our hiring process for the {job_title} role at {company_name}. Congratulations!\n\nTo move forward, we'd like to invite you to an online interview. Please use the following link to access my calendar and select a time slot that works best for you: {meeting_url}.\n\nFeel free to choose a time that suits your schedule.\n\nIf you have any questions or require further information ahead of our meeting, please reach out to me at {employer_email}.\n\nLooking forward to speaking with you soon!\n\nBest regards,\n\n{employer_name}\n{designation}\n{company_name}",
+    "availability": "Dear {first_name} {last_name},\n\nI hope this email finds you well. I'm pleased to inform you that you've been selected to proceed to the next stage of our hiring process for the {job_title} role at {company_name}. Congratulations!\n\nTo move forward, we'd like to invite you to an online interview. Below are some available time slots for the interview:\n\n[25-May-2026]\n[26-May-2026]\n[27-May-2026]\n\nPlease let me know which of these options works best for you, and we'll schedule the interview accordingly.\n\nIf you have any questions or require further information ahead of our meeting, please reach out to me at {employer_email}.\n\nLooking forward to speaking with you soon!\n\nBest regards,\n\n{employer_name}\n{designation}\n{company_name}"
+  },
+  "meeting_link_placeholder": "[Paste your link (Calendly, Google appointment schedule, etc)]",
+  "invite_subject": "Interview invitation: {job_title}"
+}

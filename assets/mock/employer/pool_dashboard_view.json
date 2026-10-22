@@ -1,0 +1,85 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "total_professionals": 195,
+    "final_result": [
+      {
+        "professional_id": "2C-PR-104518",
+        "about": "Chief people officer with 22 years across fintech, payments and banking. Built hiring engines for 1,200 person teams, redesigned leadership pay, and partnered with boards on culture during two funding rounds and one acquisition.",
+        "location": "Pune, India",
+        "location_preference": "Hybrid",
+        "willing_to_relocate": "Yes",
+        "yrs_of_experience": 22,
+        "experience": [
+          {
+            "id": 1,
+            "job_title": "Chief Human Resources Officer",
+            "company_name": "Lumen Payments Pvt. Ltd.",
+            "job_location": "Mumbai, India",
+            "start_date": "2016-04",
+            "end_date": "Present",
+            "job_description": "Own the people strategy for a 1,200 person payments company."
+          }
+        ],
+        "skills": [
+          { "id": 1, "skill_name": "Talent strategy", "skill_level": "Expert" },
+          { "id": 2, "skill_name": "Fintech", "skill_level": "Expert" },
+          { "id": 3, "skill_name": "Org design", "skill_level": "Advanced" },
+          { "id": 4, "skill_name": "Compensation", "skill_level": "Advanced" },
+          { "id": 5, "skill_name": "M&A integration", "skill_level": "Intermediate" }
+        ]
+      },
+      {
+        "professional_id": "2C-PR-107230",
+        "about": "Finance leader with 18 years in treasury, regulatory reporting and growth funding for lending platforms. Led teams of 40 across three business lines.",
+        "location": "Bengaluru, India",
+        "location_preference": "Remote",
+        "willing_to_relocate": "No",
+        "yrs_of_experience": 18,
+        "experience": [
+          {
+            "id": 2,
+            "job_title": "Chief Financial Officer",
+            "company_name": "Harbor Lending Technologies",
+            "job_location": "Bengaluru, India",
+            "start_date": "2018-01",
+            "end_date": "Present",
+            "job_description": "Run treasury, reporting and fundraising."
+          }
+        ],
+        "skills": [
+          { "id": 6, "skill_name": "Treasury", "skill_level": "Expert" },
+          { "id": 7, "skill_name": "Fundraising", "skill_level": "Advanced" },
+          { "id": 8, "skill_name": "IFRS", "skill_level": "Advanced" }
+        ]
+      },
+      {
+        "professional_id": "2C-PR-109846",
+        "about": "Operations executive with 20 years scaling logistics and shared-service centres. Cut order-to-cash cycle time by a third and rolled out a single operating model.",
+        "location": "Chennai, India",
+        "location_preference": "In-person",
+        "willing_to_relocate": "Yes",
+        "yrs_of_experience": 20,
+        "experience": [
+          {
+            "id": 3,
+            "job_title": "VP, Operations",
+            "company_name": "Meridian Supply Systems",
+            "job_location": "Chennai, India",
+            "start_date": "2014-06",
+            "end_date": "Present",
+            "job_description": "Lead operations across nine sites."
+          }
+        ],
+        "skills": [
+          { "id": 9, "skill_name": "Supply chain", "skill_level": "Expert" },
+          { "id": 10, "skill_name": "Process design", "skill_level": "Advanced" },
+          { "id": 11, "skill_name": "Six Sigma", "skill_level": "Advanced" },
+          { "id": 12, "skill_name": "P&L ownership", "skill_level": "Expert" }
+        ]
+      }
+    ]
+  }
+}

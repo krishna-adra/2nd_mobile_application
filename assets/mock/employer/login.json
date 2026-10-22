@@ -1,0 +1,13 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "Registration_status": "",
+    "access_token": "mock-employer-access-token",
+    "payment_status": "Active",
+    "pricing_category": "Premium",
+    "resume_builder_model": false,
+    "user_role": "employer"
+  }
+}

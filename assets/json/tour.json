@@ -1,0 +1,14 @@
+{
+  "home": [
+    { "order": 1, "target": "body", "title": "Welcome to 2nd Careers!", "content": "Please take a few minutes to explore our platform" },
+    { "order": 2, "target": "account_menu", "title": "Manage your personal information", "content": "(Keep your profile current to ensure we can match you with the best job opportunities.)" },
+    { "order": 3, "target": "nav_learn", "title": "Continue your lifelong learning journey", "content": "(Explore the Learning Page to discover resources that can enhance your skills and knowledge.)" },
+    { "order": 4, "target": "community", "title": "Connect with other professionals", "content": "(Share experiences, and seek advice by joining discussions and becoming part of our vibrant Community.)" },
+    { "order": 5, "target": "nav_jobs", "title": "Explore available job opportunities", "content": "(Save or apply for jobs that interest you, and also check out our personalized jobs.)" }
+  ],
+  "profile": [
+    { "order": 1, "target": "body", "title": "Welcome to your profile section", "content": "Manage your information, preferences, and showcase your skills to enhance your job search experience." },
+    { "order": 2, "target": "profile_resume", "title": "", "content": "Upload your resume to automatically fill in your profile information, saving you time and effort." },
+    { "order": 3, "target": "profile_preferences", "title": "", "content": "Add your preferences so we can match you with jobs that align perfectly with what you're looking for!" }
+  ]
+}

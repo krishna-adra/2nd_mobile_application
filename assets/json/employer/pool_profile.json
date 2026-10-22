@@ -1,0 +1,46 @@
+{
+  "pool_countries": [
+    { "label": "United States", "code": "us" },
+    { "label": "India", "code": "in" },
+    { "label": "All", "code": "" }
+  ],
+  "pool_filter_experience": [
+    { "value": 1, "label": "Less than 15Yrs" },
+    { "value": 2, "label": "15 Yrs to 25 Yrs" },
+    { "value": 3, "label": "25 Yrs +" }
+  ],
+  "organization_type": [
+    { "value": 1, "label": "Large (5000+ employees)" },
+    { "value": 2, "label": "Medium (1001 - 5000 employees)" },
+    { "value": 3, "label": "Small (251 - 1000 employees)" },
+    { "value": 4, "label": "Startup (0 - 250 employees)" },
+    { "value": 5, "label": "Non-Profit" }
+  ],
+  "employer_access": [
+    { "label": "Admin Access", "api_value": "employer_sub_admin", "description": "Full access to all features and settings." },
+    { "label": "Recruiter Access", "api_value": "recruiter", "description": "Limited access. Upgrade options are hidden." }
+  ],
+  "dial_codes": [
+    { "country": "India", "code": "91" },
+    { "country": "United States", "code": "1" },
+    { "country": "United Kingdom", "code": "44" },
+    { "country": "Canada", "code": "1" },
+    { "country": "Australia", "code": "61" },
+    { "country": "Singapore", "code": "65" },
+    { "country": "United Arab Emirates", "code": "971" },
+    { "country": "Saudi Arabia", "code": "966" },
+    { "country": "Qatar", "code": "974" },
+    { "country": "Germany", "code": "49" },
+    { "country": "France", "code": "33" },
+    { "country": "Netherlands", "code": "31" },
+    { "country": "Ireland", "code": "353" },
+    { "country": "South Africa", "code": "27" },
+    { "country": "New Zealand", "code": "64" },
+    { "country": "Malaysia", "code": "60" },
+    { "country": "Hong Kong", "code": "852" },
+    { "country": "Japan", "code": "81" },
+    { "country": "Sri Lanka", "code": "94" },
+    { "country": "Nepal", "code": "977" },
+    { "country": "Bangladesh", "code": "880" }
+  ]
+}

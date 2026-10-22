@@ -1,0 +1,48 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "posts": [
+        {
+          "id": 74,
+          "title": "How to prepare for a board role",
+          "short_description": "What nomination committees look for.",
+          "image": "",
+          "type_of_community": "Board roles",
+          "join_url": "video.example.org/watch/74",
+          "share_url": "articles.example.org/read/74"
+        },
+        {
+          "id": 75,
+          "title": "Career pivots at 45",
+          "short_description": "Stories of successful second careers.",
+          "image": "",
+          "type_of_community": "Career pivots",
+          "join_url": "video.example.org/watch/75",
+          "share_url": "articles.example.org/read/75"
+        },
+        {
+          "id": 76,
+          "title": "Interview confidence for senior roles",
+          "short_description": "Practise the questions that matter.",
+          "image": "",
+          "type_of_community": "Interviews",
+          "join_url": "video.example.org/watch/76",
+          "share_url": "articles.example.org/read/76"
+        },
+        {
+          "id": 77,
+          "title": "Building a portfolio career",
+          "short_description": "Combine advisory, board and project work.",
+          "image": "",
+          "type_of_community": "Career pivots",
+          "join_url": "video.example.org/watch/77",
+          "share_url": "articles.example.org/read/77"
+        }
+      ],
+      "total_count": 4
+    }
+  ]
+}

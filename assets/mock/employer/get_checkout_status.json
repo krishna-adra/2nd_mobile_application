@@ -1,0 +1,19 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "assisted_jobs_left": 1,
+    "country": "India",
+    "email_id": "priya.nair@northwind.example",
+    "from_stripe": "yes",
+    "is_cancelled": "N",
+    "is_trial_started": "N",
+    "no_of_jobs": 4,
+    "payment_currency": "INR",
+    "payment_status": "active",
+    "product_plan": "Premium",
+    "remaining_days": 42,
+    "years_of_subcription": 1
+  }
+}

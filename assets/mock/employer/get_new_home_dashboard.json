@@ -1,0 +1,65 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "assisted_jobs": 1,
+    "assisted_jobs_left": 1,
+    "total_jobs": 5,
+    "jobs_left": 3,
+    "is_unlimited_jobs": true,
+    "job_list": [
+      {
+        "job_id": 101,
+        "job_status": "opened",
+        "job_title": "Chief Financial Officer",
+        "posted_on": "Tue, 13 Oct 2026",
+        "view_count": 142,
+        "applied_count": 18,
+        "not_reviewed_count": 11,
+        "shortlisted_count": 4,
+        "assigned_user_name": "Priya Nair",
+        "employer_id": "u-priya",
+        "recruiters": [
+          { "sub_user_id": "u-priya", "first_name": "Priya", "full_name": "Nair", "role_name": "OWNER" },
+          { "sub_user_id": "u-arjun", "first_name": "Arjun", "full_name": "Mehta", "role_name": "employer_sub_admin" },
+          { "sub_user_id": "u-kavita", "first_name": "Kavita", "full_name": "Rao", "role_name": "employer_sub_admin" }
+        ]
+      },
+      {
+        "job_id": 102,
+        "job_status": "paused",
+        "job_title": "VP, Operations",
+        "posted_on": "Mon, 5 Oct 2026",
+        "view_count": 96,
+        "applied_count": 9,
+        "not_reviewed_count": 2,
+        "shortlisted_count": 3,
+        "assigned_user_name": "Arjun Mehta",
+        "employer_id": "u-arjun",
+        "recruiters": [
+          { "sub_user_id": "u-priya", "first_name": "Priya", "full_name": "Nair", "role_name": "OWNER" },
+          { "sub_user_id": "u-arjun", "first_name": "Arjun", "full_name": "Mehta", "role_name": "employer_sub_admin" },
+          { "sub_user_id": "u-kavita", "first_name": "Kavita", "full_name": "Rao", "role_name": "employer_sub_admin" }
+        ]
+      },
+      {
+        "job_id": 103,
+        "job_status": "closed",
+        "job_title": "Head of People and Culture",
+        "posted_on": "Fri, 18 Sep 2026",
+        "view_count": 210,
+        "applied_count": 27,
+        "not_reviewed_count": 0,
+        "shortlisted_count": 6,
+        "assigned_user_name": "Kavita Rao",
+        "employer_id": "u-kavita",
+        "recruiters": [
+          { "sub_user_id": "u-priya", "first_name": "Priya", "full_name": "Nair", "role_name": "OWNER" },
+          { "sub_user_id": "u-arjun", "first_name": "Arjun", "full_name": "Mehta", "role_name": "employer_sub_admin" },
+          { "sub_user_id": "u-kavita", "first_name": "Kavita", "full_name": "Rao", "role_name": "employer_sub_admin" }
+        ]
+      }
+    ]
+  }
+}

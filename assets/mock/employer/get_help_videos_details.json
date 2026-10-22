@@ -1,0 +1,43 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "title": "How do I know when I have an applicant?",
+      "description": "2 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp01\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 2,
+      "title": "How do I close a job posting?",
+      "description": "1 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp02\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 3,
+      "title": "How do I communicate to professionals that I am not shortlisting?",
+      "description": "2 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp03\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 4,
+      "title": "How can I contact a candidate I want to reach out to?",
+      "description": "3 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp04\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 5,
+      "title": "How do I add an admin or an user?",
+      "description": "2 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp05\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    },
+    {
+      "id": 6,
+      "title": "How do I search for professionals?",
+      "description": "3 min",
+      "url": "<iframe width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/mockemp06\" title=\"Help video\" frameborder=\"0\" allowfullscreen></iframe>"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": [
+    {
+      "user_name": "Vetrivel P",
+      "profile_percentage": 53,
+      "is_recommended": false,
+      "total_jobs": 128,
+      "total_professionals": 2400,
+      "total_employers": 310,
+      "total_learning_posts": 18,
+      "ai_job_details": [],
+      "applied_jobs": [
+        {
+          "id": 204227,
+          "job_title": "Business Development Head",
+          "company_name": "Northwind Capital",
+          "job_type": "Contract",
+          "is_paid": "Y",
+          "workplace_type": "On-site",
+          "profile_image": "",
+          "city": "Chennai",
+          "country": "India",
+          "state": "",
+          "created_at": "Mon, 12 Oct 2026 09:30:00 GMT",
+          "required_resume": "N",
+          "required_cover_letter": "N"
+        },
+        {
+          "id": 204198,
+          "job_title": "VP, Corporate Communications",
+          "company_name": "Meridian Health",
+          "job_type": "Permanent Full-time",
+          "is_paid": "Y",
+          "workplace_type": "Hybrid",
+          "profile_image": "",
+          "city": "Coimbatore",
+          "country": "India",
+          "state": "",
+          "created_at": "Fri, 09 Oct 2026 11:00:00 GMT",
+          "required_resume": "Y",
+          "required_cover_letter": "N"
+        },
+        {
+          "id": 204150,
+          "job_title": "Programme Director, Skilling",
+          "company_name": "Bright Futures Trust",
+          "job_type": "Volunteer",
+          "workplace_type": "Remote",
+          "profile_image": "",
+          "city": "",
+          "country": "",
+          "state": "",
+          "created_at": "Tue, 06 Oct 2026 08:15:00 GMT",
+          "required_resume": "N",
+          "required_cover_letter": "N"
+        }
+      ],
+      "learning_posts": [
+        {
+          "id": 214,
+          "title": "AI for Boards",
+          "company_name": "Adra",
+          "image": "",
+          "posted_on": "Sat, 10 Oct 2026 10:00:00 GMT",
+          "view_count": 12,
+          "detailed_description": "Build the fluency to make decisions on AI regulation, procurement, data and security."
+        },
+        {
+          "id": 209,
+          "title": "Founder Connect",
+          "company_name": "2nd Careers",
+          "image": "",
+          "posted_on": "Mon, 05 Oct 2026 10:00:00 GMT",
+          "view_count": 40,
+          "detailed_description": "One-to-one conversations with founders."
+        }
+      ],
+      "community_list": [],
+      "show_video_status": "Y",
+      "video_url": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "job_sort_by_options": [
+    { "label": "Most relevant", "value": "" },
+    { "label": "Newest first", "value": "by_date_desc" },
+    { "label": "Oldest first", "value": "by_date" },
+    { "label": "Title A–Z", "value": "asc" },
+    { "label": "Title Z–A", "value": "desc" }
+  ],
+  "applied_job_sort_by_options": [
+    { "label": "Most relevant", "value": "" },
+    { "label": "Newest first", "value": "by_date_desc" },
+    { "label": "Oldest first", "value": "by_date_asc" },
+    { "label": "Title A–Z", "value": "asc" },
+    { "label": "Title Z–A", "value": "desc" }
+  ],
+  "filter_country_list": ["United States", "India", "All"],
+  "workplace_options": ["On-site", "Remote", "Hybrid"],
+  "not_interested_feedback_options": [
+    "Junior role",
+    "Compensation mismatch",
+    "Not my expertise area",
+    "Wrong company type",
+    "Wrong location or relocation",
+    "Other"
+  ],
+  "good_match_feedback_options": [
+    "Matches my experience level",
+    "Relevant industry expertise",
+    "Competitive compensation",
+    "Reputable company",
+    "Aligns with career goals",
+    "Other"
+  ],
+  "application_statuses": {
+    "Not Reviewed": { "label": "Not reviewed", "tone": "primary", "steps": 1 },
+    "Contacted": { "label": "Contacted", "tone": "warning", "steps": 2 },
+    "Shortlisted": { "label": "Shortlisted", "tone": "success", "steps": 3 },
+    "Hired": { "label": "Hired", "tone": "success", "steps": 4 },
+    "Rejected": { "label": "Not selected by Employer", "tone": "error", "steps": 4 }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "public_url": "https://example.com/public/job/9001"
+  }
+}

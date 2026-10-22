@@ -1,0 +1,38 @@
+{
+  "checkout_open": false,
+  "plans": [
+    {
+      "title": "Basic",
+      "is_popular": false,
+      "features": [
+        { "name": "Get access to our community", "description": "" },
+        { "name": "Matching Priority", "description": "Basic - AI will recommend your profile to employers if there is a match" },
+        { "name": "Recommendation Strategy", "description": "Receive job recommendations from AI" },
+        { "name": "Personal advisor to advise, coach and plan your future", "description": "One 30-minute interaction with an advisor" }
+      ]
+    },
+    {
+      "title": "Premium",
+      "is_popular": true,
+      "features": [
+        { "name": "Get access to our community", "description": "" },
+        { "name": "Matching Priority", "description": "Priority Matching - 2nd Careers will provide top-up AI recommended matches of your profile if there is a match" },
+        { "name": "Recommendation Strategy", "description": "Personalized job recommendation from 2nd Careers team in addition to AI recommendations" },
+        { "name": "Personal advisor to advise, coach and plan your future", "description": "Two 1:1 career coaching interactions with 2nd Careers advisor" },
+        { "name": "Resume and LinkedIn Review and Update", "description": "" }
+      ]
+    },
+    {
+      "title": "Platinum",
+      "is_popular": false,
+      "features": [
+        { "name": "Get access to our community", "description": "" },
+        { "name": "Matching Priority", "description": "Priority Matching - 2nd Careers will provide top-up AI recommended matches of your profile if there is a match" },
+        { "name": "Recommendation Strategy", "description": "Personalized job recommendation from 2nd Careers team in addition to AI recommendations" },
+        { "name": "Personal advisor to advise, coach and plan your future", "description": "Two 1:1 career coaching interactions with 2nd Careers advisor" },
+        { "name": "Resume and LinkedIn Review and Update", "description": "" },
+        { "name": "Psychometric assessment", "description": "One psychometric assessment and briefing session with certified coach" }
+      ]
+    }
+  ]
+}

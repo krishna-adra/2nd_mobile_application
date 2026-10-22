@@ -1,0 +1,9 @@
+{"error_code":0,"message":"ok","success":true,"data":{"total_pages":1,"days":[
+{"date":"12 Oct 2026","searches":[
+{"job_role":"COO","location":"Chennai","job_type":"Full-time","search_id":"mock-search-1","results":[
+{"id":101,"job_title":"Operations Director","company_name":"Orion Manufacturing","description":"Lead plant operations across three sites.","location":"Chennai","employment_type":"Full-time","work_mode":"On-site","official_apply_link":"https://jobs.example.com/operations-director","source":"Web","saved_status":"unsaved","result_type":"best"}]},
+{"job_role":"Advisor","location":"Remote","job_type":"Part-time","search_id":"mock-search-2","results":[]}]},
+{"date":"24 Sep 2026","searches":[
+{"job_role":"Functional leader","location":"Mumbai","job_type":"Full-time","search_id":"mock-search-3","results":[
+{"id":105,"job_title":"General Manager, Operations","company_name":"Harbor Foods","description":"Run day-to-day operations for a regional food business.","location":"Mumbai","employment_type":"Full-time","work_mode":"On-site","official_apply_link":"https://jobs.example.com/gm-operations","source":"Web","saved_status":"unsaved","result_type":"best"}]}]}
+]}}

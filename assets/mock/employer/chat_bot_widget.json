@@ -1,0 +1,8 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "message": "Hi, I am Navi. I can help you post jobs, review applicants and find people in the talent pool.\nA. Open talent pool\nB. Post a job\nC. Review my applicants\nD. Ask something else"
+  }
+}

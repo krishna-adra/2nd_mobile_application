@@ -1,0 +1,15 @@
+{
+  "home": [
+    { "order": 1, "target": "body", "title": "Welcome to 2nd Careers!", "content": "Manage your job postings, view applicants, and connect with experienced professionals." },
+    { "order": 2, "target": "post_job", "title": "", "content": "Click here to post a new job opportunity and start discovering your ideal candidates." },
+    { "order": 3, "target": "account_menu", "title": "", "content": "Manage your company profile and showcase important information about your organization." },
+    { "order": 4, "target": "nav_applicants", "title": "", "content": "View applicants for your job and review their applications." },
+    { "order": 5, "target": "nav_pool", "title": "", "content": "Explore professionals on the 2nd Careers platform seeking opportunities." }
+  ],
+  "pool": [
+    { "order": 1, "target": "body", "title": "Welcome to the Talent Pool!", "content": "Explore profiles of top talents, view their skills, experience, and education. If there is any profile that matches your requirements, please contact 2nd Careers. We will be happy to connect you. Let's get started!" },
+    { "order": 2, "target": "pool_card", "title": "", "content": "Each profile card provides a snapshot of the candidate's key information." },
+    { "order": 3, "target": "pool_invite", "title": "", "content": "Click here to access detailed information about the candidate, including their complete work history, skills, education, and more." },
+    { "order": 4, "target": "pool_search", "title": "", "content": "Search Bar Use the search bar to quickly find candidates based on specific skills, experience, education, or organization names. Start typing to see suggestions and filter results efficiently." }
+  ]
+}

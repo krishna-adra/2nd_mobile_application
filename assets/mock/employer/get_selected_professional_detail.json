@@ -1,0 +1,87 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "professional_id": "3002",
+    "job_id": "101",
+    "first_name": "Kavita",
+    "last_name": "Rao",
+    "email_id": "kavita.rao@example.test",
+    "country_code": "+91",
+    "contact_number": "90000 12345",
+    "city": "Bengaluru",
+    "about": "Finance leader with 14 years across manufacturing and fintech. Has run month-end close, treasury and audit for businesses growing from 200 to 1,500 people, and led a two-year ERP migration.",
+    "preferences": "Open to a first CFO seat in a growth-stage company. Prefers hybrid work.",
+    "experience": [
+      {
+        "id": 1,
+        "job_title": "VP, Finance",
+        "company_name": "Meridian Industries Ltd.",
+        "start_date": "2019-04",
+        "end_date": "Present",
+        "job_location": "Bengaluru, India",
+        "job_description": "Own the consolidated close, treasury policy and statutory audit for four entities."
+      },
+      {
+        "id": 2,
+        "job_title": "Assistant Finance Manager",
+        "company_name": "Harbor Payments",
+        "start_date": "2014-06",
+        "end_date": "2019-03",
+        "job_location": "Mumbai, India",
+        "job_description": "Built the forecasting model used for board reporting and fundraising."
+      }
+    ],
+    "education": [
+      {
+        "id": 1,
+        "degree_level": "Master of Business Administration",
+        "specialisation": "Finance",
+        "institute_name": "Westbridge Institute of Management",
+        "institute_location": "Pune, India",
+        "start_date": "2012",
+        "end_date": "2014"
+      }
+    ],
+    "skills": [
+      {
+        "id": 1,
+        "skill_name": "Financial Planning",
+        "skill_level": "Expert"
+      },
+      {
+        "id": 2,
+        "skill_name": "Treasury",
+        "skill_level": "Expert"
+      },
+      {
+        "id": 3,
+        "skill_name": "Statutory Audit",
+        "skill_level": "Advanced"
+      },
+      {
+        "id": 4,
+        "skill_name": "IFRS",
+        "skill_level": "Advanced"
+      }
+    ],
+    "languages": [
+      {
+        "id": 1,
+        "language_known": "English",
+        "language_level": "Fluent"
+      },
+      {
+        "id": 2,
+        "language_known": "Hindi",
+        "language_level": "Native"
+      }
+    ],
+    "resume_name": "professional/resume/Kavita_Rao_Resume.pdf",
+    "cover_letter_name": "professional/cover-letter/",
+    "application_status": "Not Reviewed",
+    "invite_to_interview": "No",
+    "custom_notes": "Strong on treasury. Ask about ERP timeline."
+  }
+}

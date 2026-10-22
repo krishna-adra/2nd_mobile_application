@@ -1,0 +1,67 @@
+{
+  "error_code": 0,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "job_title": "Chief Financial Officer",
+    "final_result": [
+      {
+        "professional_id": "2C-PR-900117",
+        "job_id": "101",
+        "about": "Finance executive with 18 years in payments and lending. Took two businesses through audit-ready reporting and a Series C raise. Strong treasury, planning and investor relations background.",
+        "experience": [
+          {
+            "id": 1,
+            "job_title": "Chief Financial Officer",
+            "company_name": "Harbor Payments",
+            "start_date": "2020-03",
+            "end_date": "Present",
+            "job_location": "Mumbai, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 1,
+            "skill_name": "Treasury",
+            "skill_level": "Expert"
+          }
+        ],
+        "invite_mode": "from BFA",
+        "is_greyed_out": "N",
+        "employer_best_fit_feedback": {
+          "thumb_type": "strong_match",
+          "selected_options": [
+            "Right seniority level"
+          ],
+          "employer_candidate_feedback_text": ""
+        }
+      },
+      {
+        "professional_id": "2C-PR-900242",
+        "job_id": "101",
+        "about": "Led finance for a 1,200-person manufacturer across five plants. Rebuilt budgeting, cut close from 12 days to 6, and ran the ERP rollout end to end.",
+        "experience": [
+          {
+            "id": 2,
+            "job_title": "VP, Finance and Strategy",
+            "company_name": "Meridian Industries Ltd.",
+            "start_date": "2018-07",
+            "end_date": "2025-09",
+            "job_location": "Pune, India",
+            "job_description": ""
+          }
+        ],
+        "skills": [
+          {
+            "id": 2,
+            "skill_name": "Financial Planning",
+            "skill_level": "Expert"
+          }
+        ],
+        "invite_mode": "from BFA",
+        "is_greyed_out": "N"
+      }
+    ]
+  }
+}

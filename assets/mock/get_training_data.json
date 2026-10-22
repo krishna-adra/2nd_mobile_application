@@ -1,0 +1,35 @@
+{
+  "error_code": 200,
+  "message": "ok",
+  "success": true,
+  "data": {
+    "data": [
+      {
+        "id": 102,
+        "title": "Founder Connect meetup",
+        "title_description": "Meet founders and operators over a relaxed evening.",
+        "about_program": "",
+        "about_speaker": "",
+        "certificate_program": "",
+        "certification_name": "",
+        "created_at": "Mon, 05 Oct 2026 10:00:00 GMT",
+        "event_date_time": "Wed, 10 Mar 2027 13:30:00 GMT",
+        "iframe_url": "",
+        "image": "",
+        "payment_status": "unpaid",
+        "program_level": "live",
+        "razorpay_amount": "500.00",
+        "recurring_time": "",
+        "recurring_type": "One-Time Event",
+        "registration_link": "events.example.org/meetup",
+        "speaker_name": "",
+        "stripe_amount": "10.00",
+        "time_zone": "IST - Indian Standard Time (India)",
+        "type_of_event": "paid",
+        "type_of_offering": "Zoom",
+        "user_id": "1",
+        "what_to_expect": ""
+      }
+    ]
+  }
+}
