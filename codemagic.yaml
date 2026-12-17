@@ -1,130 +1,33 @@
 workflows:
-  android-release:
-    name: Android Release
-    instance_type: linux_x2
-    max_build_duration: 60
-    environment:
-      flutter: stable
-      java: 17
-      groups:
-        # Codemagic UI > Teams/App > Environment variables, group "app_secrets":
-        #   DART_DEFINES_JSON  - contents of dart_defines.json (secure)
-        #   ENV_FILE           - contents of .env (secure; it is a bundled asset and git-ignored)
-        - app_secrets
-      android_signing:
-        # Upload the keystore under Codemagic > Code signing identities > Android keystores,
-        # using the reference name "second_careers_keystore".
-        - second_careers_keystore
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-    scripts:
-      - name: Create .env and dart_defines.json from secrets
-        script: |
-          echo "$ENV_FILE" > .env
-          echo "$DART_DEFINES_JSON" > dart_defines.json
-      - name: Create android/key.properties
-        script: |
-          cat > android/key.properties <<EOF
-          storePassword=$CM_KEYSTORE_PASSWORD
-          keyPassword=$CM_KEY_PASSWORD
-          keyAlias=$CM_KEY_ALIAS
-          storeFile=$CM_KEYSTORE_PATH
-          EOF
-      - name: Get Flutter packages
-        script: flutter pub get
-      - name: Analyze
-        script: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - name: Run tests
-        script: flutter test
-      - name: Build App Bundle (AAB)
-        script: |
-          flutter build appbundle --release \
-            --dart-define-from-file=dart_defines.json \
-            --build-number=$(($BUILD_NUMBER + 1))
-      - name: Build APK (for direct install / QA)
-        script: |
-          flutter build apk --release \
-            --dart-define-from-file=dart_defines.json \
-            --build-number=$(($BUILD_NUMBER + 1))
-    artifacts:
-      - build/**/outputs/**/*.aab
-      - build/**/outputs/**/*.apk
-      - build/**/outputs/**/mapping.txt
-      - flutter_drive.log
-    publishing:
-      email:
-        recipients:
-          - krishnakumar@adraproductstudio.org
-        notify:
-          success: true
-          failure: true
-      # Uncomment once a Google Play service account JSON is added to the "app_secrets" group
-      # as GCLOUD_SERVICE_ACCOUNT_CREDENTIALS.
-      # google_play:
-      #   credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-      #   track: internal
-      #   submit_as_draft: true
-
-  ios-release:
-    name: iOS Release
+  ios-ipa-only:
+    name: iOS IPA only
     instance_type: mac_mini_m2
-    max_build_duration: 90
     integrations:
-      # Codemagic > Teams > Integrations > Developer Portal (App Store Connect API key).
-      app_store_connect: codemagic
+      app_store_connect: 00RUCU2WwoVdaSxsVKA5qqMA9oqSIMT7n-Zgz6_ypQE # TODO: replace with your API key name in Codemagic (Teams > Integrations)
     environment:
       flutter: stable
       xcode: latest
-      cocoapods: default
       groups:
+        # Secure vars: DART_DEFINES_JSON (contents of dart_defines.json), ENV_FILE (contents of .env).
+        # Both files are git-ignored but the app needs them to build.
         - app_secrets
       ios_signing:
-        distribution_type: app_store
+        distribution_type: app_store # or ad_hoc to install on registered iPhones
         bundle_identifier: com.secondcareers.secondcareers
-      vars:
-        APP_STORE_APPLE_ID: 0000000000 # TODO: numeric Apple ID of the app in App Store Connect
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
     scripts:
       - name: Create .env and dart_defines.json from secrets
         script: |
           echo "$ENV_FILE" > .env
           echo "$DART_DEFINES_JSON" > dart_defines.json
-      - name: Get Flutter packages
+      - name: Get packages
         script: flutter pub get
-      - name: Install CocoaPods dependencies
-        script: |
-          find . -name "Podfile" -execdir pod install \;
-      - name: Run tests
-        script: flutter test
-      - name: Set up code signing
+      - name: Set up signing
         script: xcode-project use-profiles
       - name: Build IPA
         script: |
           flutter build ipa --release \
             --export-options-plist=/Users/builder/export_options.plist \
-            --dart-define-from-file=dart_defines.json \
-            --build-number=$(($(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID") + 1))
+            --dart-define-from-file=dart_defines.json
     artifacts:
       - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
-    publishing:
-      email:
-        recipients:
-          - krishnakumar@adraproductstudio.org
-        notify:
-          success: true
-          failure: true
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: true
+    # no "publishing" section, so nothing is uploaded
