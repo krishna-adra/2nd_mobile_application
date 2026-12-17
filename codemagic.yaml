@@ -11,9 +11,9 @@ workflows:
         # Secure vars: DART_DEFINES_JSON (contents of dart_defines.json), ENV_FILE (contents of .env).
         # Both files are git-ignored but the app needs them to build.
         - app_secrets
-      ios_signing:
-        distribution_type: app_store # or ad_hoc to install on registered iPhones
-        bundle_identifier: com.secondcareers.secondcareers
+      vars:
+        BUNDLE_ID: com.secondcareers.secondcareers
+        # CERTIFICATE_PRIVATE_KEY (secure) must be in the app_secrets group.
     scripts:
       - name: Create .env and dart_defines.json from secrets
         script: |
@@ -22,7 +22,11 @@ workflows:
       - name: Get packages
         script: flutter pub get
       - name: Set up signing
-        script: xcode-project use-profiles
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID"             --type IOS_APP_STORE --create             --certificate-key "$CERTIFICATE_PRIVATE_KEY"
+          keychain add-certificates
+          xcode-project use-profiles
       - name: Build IPA
         script: |
           flutter build ipa --release \
