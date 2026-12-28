@@ -11,24 +11,27 @@ See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 
 Version name = tag, build number = GitHub run number. AAB, `mapping.txt` and Dart symbols are kept as artifacts for 30 days.
 
-## GitHub secret (Environment `staging`)
-Only one secret: **`ENV_FILE`**, in env format, one `KEY=VALUE` per line. It contains the normal app
-config (same as `.env`) **plus** release-only keys prefixed `CI_`.
+## GitHub secrets (Environment `staging`)
+One secret per key, named exactly like the key in `.env`, so *Settings > Environments > staging* shows what is configured.
+The pipeline writes them into the app's `.env` (and generates `dart_defines.json` from it). Empty/unset keys are skipped.
 
-The pipeline writes every non-`CI_` line to the app's `.env` (this file is bundled inside the app!),
-fails the build if any `CI_` line would end up in it, and builds the keystore, `key.properties`,
-Play service-account JSON and `dart_defines.json` from the rest.
+**App config** (same names as `.env`): `API_BASE_URL`, `CDN_BASE_URL`, `DISCOURSE_URL`, `SUPPORT_EMAIL`, `TERMS_URL`,
+`PRIVACY_URL`, `SITE_URL`, `SHARE_BASE_URL`, `PLACES_REFERER`, `GOOGLE_PLACES_KEY`, `RAZORPAY_KEY_ID`,
+`CRYPTO_SECRET_KEY`, `EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS`. Optional: `USE_MOCK`, `GOOGLE_PLACES_ANDROID_KEY`, `GOOGLE_PLACES_ANDROID_CERT`.
 
-Required `CI_` lines (never put these in your local `.env`):
-```
-CI_ANDROID_KEYSTORE_BASE64=<base64 -w0 upload.jks>
-CI_ANDROID_STORE_PASSWORD=...
-CI_ANDROID_KEY_PASSWORD=...
-CI_ANDROID_KEY_ALIAS=upload
-CI_PLAY_SERVICE_ACCOUNT_BASE64=<base64 -w0 service-account.json>
-```
-Update the secret from a combined file, without committing it:
-`cat .env ci-secrets.env | gh secret set ENV_FILE --env staging`  (keep `ci-secrets.env` outside git).
+**Android release** (release-only, never in `.env`; the build fails if missing):
+
+| Secret | Content |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | upload keystore, `base64 -w0 upload.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | store password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Play service-account JSON key |
+
+Add a secret: `gh secret set NAME --env staging < file` (or the GitHub UI). A **new app config key** also needs its name
+added to the `env:` block and `APP_KEYS` of the "Write config" step in `.github/workflows/pipeline.yml`.
+Everything in the bundled `.env` is readable from the app: never put server-side secrets in it.
 
 ## iOS
 Blocked on the Apple Developer account and final bundle ID. Until then tick `ios_compile_check` when running **Pipeline** manually (no signing).

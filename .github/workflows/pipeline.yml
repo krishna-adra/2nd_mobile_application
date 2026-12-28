@@ -101,37 +101,52 @@ jobs:
           channel: stable
           cache: true
 
-      # One secret (ENV_FILE, env format, one KEY=VALUE per line) holds everything.
-      # Keys prefixed CI_ are release-only (signing/upload) and are NEVER written into the
-      # app's .env, which is bundled inside the app. Required CI_ keys:
-      #   CI_ANDROID_KEYSTORE_BASE64, CI_ANDROID_STORE_PASSWORD, CI_ANDROID_KEY_PASSWORD,
-      #   CI_ANDROID_KEY_ALIAS, CI_PLAY_SERVICE_ACCOUNT_BASE64 (base64 of the service-account JSON)
-      - name: Write config and signing files from ENV_FILE
+      # One GitHub secret per key, named exactly like the key in .env, so the Secrets page
+      # shows what is configured. Empty/unset keys are skipped (the app falls back to defaults).
+      # To add a config key: add the secret, add its name to this env block and to APP_KEYS.
+      - name: Write config and signing files from secrets
         env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
+          USE_MOCK: ${{ secrets.USE_MOCK }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          CDN_BASE_URL: ${{ secrets.CDN_BASE_URL }}
+          DISCOURSE_URL: ${{ secrets.DISCOURSE_URL }}
+          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+          TERMS_URL: ${{ secrets.TERMS_URL }}
+          PRIVACY_URL: ${{ secrets.PRIVACY_URL }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SHARE_BASE_URL: ${{ secrets.SHARE_BASE_URL }}
+          PLACES_REFERER: ${{ secrets.PLACES_REFERER }}
+          GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          GOOGLE_PLACES_ANDROID_KEY: ${{ secrets.GOOGLE_PLACES_ANDROID_KEY }}
+          GOOGLE_PLACES_ANDROID_CERT: ${{ secrets.GOOGLE_PLACES_ANDROID_CERT }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          CRYPTO_SECRET_KEY: ${{ secrets.CRYPTO_SECRET_KEY }}
+          EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS: ${{ secrets.EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          printf '%s\n' "$ENV_FILE" | tr -d '\r' > "$RUNNER_TEMP/all.env"
-          grep -E '^CI_' "$RUNNER_TEMP/all.env" > "$RUNNER_TEMP/ci.env" || true
-          grep -vE '^CI_' "$RUNNER_TEMP/all.env" > .env
-          if grep -q '^CI_' .env; then echo "CI_ keys leaked into .env"; exit 1; fi
-
-          get() { grep -E "^$1=" "$RUNNER_TEMP/ci.env" | head -1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
-          while IFS='=' read -r _ v; do [ "${#v}" -ge 8 ] && echo "::add-mask::$v"; done < "$RUNNER_TEMP/ci.env"
-          for k in CI_ANDROID_KEYSTORE_BASE64 CI_ANDROID_STORE_PASSWORD CI_ANDROID_KEY_PASSWORD CI_ANDROID_KEY_ALIAS CI_PLAY_SERVICE_ACCOUNT_BASE64; do
-            [ -n "$(get $k)" ] || { echo "ENV_FILE secret is missing $k"; exit 1; }
+          APP_KEYS="USE_MOCK API_BASE_URL CDN_BASE_URL DISCOURSE_URL SUPPORT_EMAIL TERMS_URL PRIVACY_URL SITE_URL SHARE_BASE_URL PLACES_REFERER GOOGLE_PLACES_KEY GOOGLE_PLACES_ANDROID_KEY GOOGLE_PLACES_ANDROID_CERT RAZORPAY_KEY_ID CRYPTO_SECRET_KEY EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS"
+          : > .env
+          for k in $APP_KEYS; do
+            v="${!k:-}"
+            if [ -n "$v" ]; then printf '%s=%s\n' "$k" "$v" >> .env; fi
+          done
+          for k in API_BASE_URL ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!k:-}" ] || { echo "Missing required secret $k"; exit 1; }
           done
 
-          get CI_ANDROID_KEYSTORE_BASE64 | base64 -d > android/app/upload.jks
-          get CI_PLAY_SERVICE_ACCOUNT_BASE64 | base64 -d > play-service-account.json
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
           {
             echo "storeFile=app/upload.jks"
-            echo "storePassword=$(get CI_ANDROID_STORE_PASSWORD)"
-            echo "keyPassword=$(get CI_ANDROID_KEY_PASSWORD)"
-            echo "keyAlias=$(get CI_ANDROID_KEY_ALIAS)"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
           } > android/key.properties
 
-          # --dart-define values come from the same .env (no separate secret needed)
+          # --dart-define values come from the same .env
           python3 - <<'PY'
           import json
           d = {}
@@ -140,7 +155,7 @@ jobs:
               if not line or line.startswith('#') or '=' not in line:
                   continue
               k, v = line.split('=', 1)
-              v = v.strip().strip('"\'')
+              v = v.strip().strip('"').strip("'")
               if v:
                   d[k.strip()] = v
           json.dump(d, open('dart_defines.json', 'w'))
@@ -174,7 +189,7 @@ jobs:
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJson: play-service-account.json
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.secondcareers.second_careers
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
@@ -183,7 +198,7 @@ jobs:
 
       - name: Remove secrets from runner
         if: always()
-        run: rm -f .env dart_defines.json play-service-account.json android/key.properties android/app/upload.jks "$RUNNER_TEMP/all.env" "$RUNNER_TEMP/ci.env"
+        run: rm -f .env dart_defines.json android/key.properties android/app/upload.jks
 
   # Proves iOS compiles with no Apple account. Replace with a signed TestFlight job
   # once the Apple Developer account and bundle ID exist.
