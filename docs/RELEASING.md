@@ -12,8 +12,23 @@ See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 Version name = tag, build number = GitHub run number. AAB, `mapping.txt` and Dart symbols are kept as artifacts for 30 days.
 
 ## Required GitHub secrets (Environment `staging`)
-`ENV_FILE`, `DART_DEFINES_JSON`, `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
-`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `PLAY_SERVICE_ACCOUNT_JSON`.
+Each secret is a whole file; the pipeline writes it out as-is.
+
+| Secret | Content |
+|---|---|
+| `ENV_FILE` | contents of `.env` |
+| `DART_DEFINES_JSON` | contents of `dart_defines.json` |
+| `ANDROID_KEY_PROPERTIES` | contents of `android/key.properties` (see below) |
+| `ANDROID_KEYSTORE_BASE64` | upload keystore, `base64 -w0 upload.jks` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Google Play service-account JSON key |
+
+`ANDROID_KEY_PROPERTIES` format (storeFile must be `app/upload.jks`):
+```
+storePassword=...
+keyPassword=...
+keyAlias=upload
+storeFile=app/upload.jks
+```
 
 ## iOS
 Blocked on the Apple Developer account and final bundle ID. Until then tick `ios_compile_check` when running **Pipeline** manually (no signing).

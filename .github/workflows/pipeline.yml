@@ -101,24 +101,18 @@ jobs:
           channel: stable
           cache: true
 
+      # Each secret is a whole file; the job just writes them out.
       - name: Write config and signing files from secrets
         env:
           ENV_FILE: ${{ secrets.ENV_FILE }}
           DART_DEFINES_JSON: ${{ secrets.DART_DEFINES_JSON }}
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           printf '%s' "$ENV_FILE" > .env
           printf '%s' "$DART_DEFINES_JSON" > dart_defines.json
-          echo "$KEYSTORE_B64" | base64 -d > android/app/upload.jks
-          {
-            echo "storeFile=app/upload.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
-          } > android/key.properties
+          printf '%s\n' "$ANDROID_KEY_PROPERTIES" > android/key.properties
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
 
       - run: flutter pub get
 
