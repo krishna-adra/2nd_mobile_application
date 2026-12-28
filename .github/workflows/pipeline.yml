@@ -1,22 +1,38 @@
-name: Release Android
+name: Pipeline
 
-# Tag v1.2.0 -> signed AAB -> Google Play (internal track).
-# The very first AAB must be uploaded by hand in Play Console; the API works after that.
+# One workflow, jobs chosen by trigger:
+#   pull request / push to main  -> checks + Android debug build
+#   tag v*                       -> checks + signed AAB -> Google Play (internal)
+#   manual (Run workflow)        -> checks, plus optional Android release / iOS compile check
 on:
+  pull_request:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      release_android:
+        description: Build signed AAB and upload to Google Play
+        type: boolean
+        default: false
       track:
         description: Play track
-        default: internal
         type: choice
+        default: internal
         options: [internal, alpha, beta]
       status:
-        description: Release status (use draft until the app has had a first manual release)
-        default: draft
+        description: Release status (keep draft until the app has had a first manual release)
         type: choice
+        default: draft
         options: [draft, completed]
+      ios_compile_check:
+        description: Unsigned iOS compile check (macOS runner, billed ~10x)
+        type: boolean
+        default: false
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 permissions:
   contents: read
@@ -25,7 +41,51 @@ env:
   FLUTTER_VERSION: 3.47.5
 
 jobs:
-  release:
+  checks:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      # .env is git-ignored but listed as an asset; the app treats it as optional.
+      - run: touch .env
+      - run: flutter pub get
+      # TODO: re-enable once the codebase is formatted (run `dart format lib test` once, ~140 files):
+      # - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+
+  android-debug-build:
+    name: Android debug build
+    needs: checks
+    if: github.ref_type != 'tag' && !inputs.release_android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: touch .env
+      - run: flutter pub get
+      - run: flutter build apk --debug
+
+  # The very first AAB must be uploaded by hand in Play Console; the API works after that.
+  release-android:
+    name: Release Android (Google Play)
+    needs: checks
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.release_android)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: staging
@@ -61,7 +121,6 @@ jobs:
           } > android/key.properties
 
       - run: flutter pub get
-      - run: flutter test
 
       - name: Resolve version
         id: v
@@ -99,3 +158,22 @@ jobs:
       - name: Remove secrets from runner
         if: always()
         run: rm -f .env dart_defines.json android/key.properties android/app/upload.jks
+
+  # Proves iOS compiles with no Apple account. Replace with a signed TestFlight job
+  # once the Apple Developer account and bundle ID exist.
+  ios-compile-check:
+    name: iOS compile check (unsigned)
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && inputs.ios_compile_check
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: touch .env
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
