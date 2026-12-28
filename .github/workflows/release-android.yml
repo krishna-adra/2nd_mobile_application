@@ -1,0 +1,101 @@
+name: Release Android
+
+# Tag v1.2.0 -> signed AAB -> Google Play (internal track).
+# The very first AAB must be uploaded by hand in Play Console; the API works after that.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Play track
+        default: internal
+        type: choice
+        options: [internal, alpha, beta]
+      status:
+        description: Release status (use draft until the app has had a first manual release)
+        default: draft
+        type: choice
+        options: [draft, completed]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Write config and signing files from secrets
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+          DART_DEFINES_JSON: ${{ secrets.DART_DEFINES_JSON }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ENV_FILE" > .env
+          printf '%s' "$DART_DEFINES_JSON" > dart_defines.json
+          echo "$KEYSTORE_B64" | base64 -d > android/app/upload.jks
+          {
+            echo "storeFile=app/upload.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - run: flutter pub get
+      - run: flutter test
+
+      - name: Resolve version
+        id: v
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then echo "name=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else echo "name=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([^+]+).*/\1/')" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build signed AAB
+        run: |
+          flutter build appbundle --release \
+            --build-name=${{ steps.v.outputs.name }} \
+            --build-number=${{ github.run_number }} \
+            --dart-define-from-file=dart_defines.json \
+            --obfuscate --split-debug-info=build/symbols
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-${{ steps.v.outputs.name }}-${{ github.run_number }}
+          retention-days: 30
+          path: |
+            build/app/outputs/bundle/release/*.aab
+            build/app/outputs/mapping/release/mapping.txt
+            build/symbols
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.secondcareers.second_careers
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track || 'internal' }}
+          status: ${{ inputs.status || 'draft' }}
+          mappingFile: build/app/outputs/mapping/release/mapping.txt
+
+      - name: Remove secrets from runner
+        if: always()
+        run: rm -f .env dart_defines.json android/key.properties android/app/upload.jks
