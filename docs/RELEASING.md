@@ -3,6 +3,7 @@
 See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 
 ## Android (works once the Play secrets exist)
+0. Before a release: run `flutter pub outdated` and update packages locally (`flutter pub upgrade`, test, commit). Major bumps need a manual check. Look at the action versions in `.github/workflows/pipeline.yml` a couple of times a year.
 1. Make sure `main` is green (Pipeline workflow).
 2. `git tag v1.2.0 && git push origin v1.2.0` (or run **Pipeline** manually with `release_android` ticked).
 3. The AAB is built, signed with the upload key, and uploaded to Play **internal** testing (status `draft` until the app has had a first manual release; switch the dispatch input to `completed` afterwards).
