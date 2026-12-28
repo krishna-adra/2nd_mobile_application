@@ -101,18 +101,50 @@ jobs:
           channel: stable
           cache: true
 
-      # Each secret is a whole file; the job just writes them out.
-      - name: Write config and signing files from secrets
+      # One secret (ENV_FILE, env format, one KEY=VALUE per line) holds everything.
+      # Keys prefixed CI_ are release-only (signing/upload) and are NEVER written into the
+      # app's .env, which is bundled inside the app. Required CI_ keys:
+      #   CI_ANDROID_KEYSTORE_BASE64, CI_ANDROID_STORE_PASSWORD, CI_ANDROID_KEY_PASSWORD,
+      #   CI_ANDROID_KEY_ALIAS, CI_PLAY_SERVICE_ACCOUNT_BASE64 (base64 of the service-account JSON)
+      - name: Write config and signing files from ENV_FILE
         env:
           ENV_FILE: ${{ secrets.ENV_FILE }}
-          DART_DEFINES_JSON: ${{ secrets.DART_DEFINES_JSON }}
-          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          printf '%s' "$ENV_FILE" > .env
-          printf '%s' "$DART_DEFINES_JSON" > dart_defines.json
-          printf '%s\n' "$ANDROID_KEY_PROPERTIES" > android/key.properties
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+          set -euo pipefail
+          printf '%s\n' "$ENV_FILE" | tr -d '\r' > "$RUNNER_TEMP/all.env"
+          grep -E '^CI_' "$RUNNER_TEMP/all.env" > "$RUNNER_TEMP/ci.env" || true
+          grep -vE '^CI_' "$RUNNER_TEMP/all.env" > .env
+          if grep -q '^CI_' .env; then echo "CI_ keys leaked into .env"; exit 1; fi
+
+          get() { grep -E "^$1=" "$RUNNER_TEMP/ci.env" | head -1 | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/'; }
+          while IFS='=' read -r _ v; do [ "${#v}" -ge 8 ] && echo "::add-mask::$v"; done < "$RUNNER_TEMP/ci.env"
+          for k in CI_ANDROID_KEYSTORE_BASE64 CI_ANDROID_STORE_PASSWORD CI_ANDROID_KEY_PASSWORD CI_ANDROID_KEY_ALIAS CI_PLAY_SERVICE_ACCOUNT_BASE64; do
+            [ -n "$(get $k)" ] || { echo "ENV_FILE secret is missing $k"; exit 1; }
+          done
+
+          get CI_ANDROID_KEYSTORE_BASE64 | base64 -d > android/app/upload.jks
+          get CI_PLAY_SERVICE_ACCOUNT_BASE64 | base64 -d > play-service-account.json
+          {
+            echo "storeFile=app/upload.jks"
+            echo "storePassword=$(get CI_ANDROID_STORE_PASSWORD)"
+            echo "keyPassword=$(get CI_ANDROID_KEY_PASSWORD)"
+            echo "keyAlias=$(get CI_ANDROID_KEY_ALIAS)"
+          } > android/key.properties
+
+          # --dart-define values come from the same .env (no separate secret needed)
+          python3 - <<'PY'
+          import json
+          d = {}
+          for line in open('.env'):
+              line = line.strip()
+              if not line or line.startswith('#') or '=' not in line:
+                  continue
+              k, v = line.split('=', 1)
+              v = v.strip().strip('"\'')
+              if v:
+                  d[k.strip()] = v
+          json.dump(d, open('dart_defines.json', 'w'))
+          PY
 
       - run: flutter pub get
 
@@ -142,7 +174,7 @@ jobs:
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: play-service-account.json
           packageName: com.secondcareers.second_careers
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
@@ -151,7 +183,7 @@ jobs:
 
       - name: Remove secrets from runner
         if: always()
-        run: rm -f .env dart_defines.json android/key.properties android/app/upload.jks
+        run: rm -f .env dart_defines.json play-service-account.json android/key.properties android/app/upload.jks "$RUNNER_TEMP/all.env" "$RUNNER_TEMP/ci.env"
 
   # Proves iOS compiles with no Apple account. Replace with a signed TestFlight job
   # once the Apple Developer account and bundle ID exist.

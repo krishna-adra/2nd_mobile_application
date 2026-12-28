@@ -11,24 +11,24 @@ See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 
 Version name = tag, build number = GitHub run number. AAB, `mapping.txt` and Dart symbols are kept as artifacts for 30 days.
 
-## Required GitHub secrets (Environment `staging`)
-Each secret is a whole file; the pipeline writes it out as-is.
+## GitHub secret (Environment `staging`)
+Only one secret: **`ENV_FILE`**, in env format, one `KEY=VALUE` per line. It contains the normal app
+config (same as `.env`) **plus** release-only keys prefixed `CI_`.
 
-| Secret | Content |
-|---|---|
-| `ENV_FILE` | contents of `.env` |
-| `DART_DEFINES_JSON` | contents of `dart_defines.json` |
-| `ANDROID_KEY_PROPERTIES` | contents of `android/key.properties` (see below) |
-| `ANDROID_KEYSTORE_BASE64` | upload keystore, `base64 -w0 upload.jks` |
-| `PLAY_SERVICE_ACCOUNT_JSON` | Google Play service-account JSON key |
+The pipeline writes every non-`CI_` line to the app's `.env` (this file is bundled inside the app!),
+fails the build if any `CI_` line would end up in it, and builds the keystore, `key.properties`,
+Play service-account JSON and `dart_defines.json` from the rest.
 
-`ANDROID_KEY_PROPERTIES` format (storeFile must be `app/upload.jks`):
+Required `CI_` lines (never put these in your local `.env`):
 ```
-storePassword=...
-keyPassword=...
-keyAlias=upload
-storeFile=app/upload.jks
+CI_ANDROID_KEYSTORE_BASE64=<base64 -w0 upload.jks>
+CI_ANDROID_STORE_PASSWORD=...
+CI_ANDROID_KEY_PASSWORD=...
+CI_ANDROID_KEY_ALIAS=upload
+CI_PLAY_SERVICE_ACCOUNT_BASE64=<base64 -w0 service-account.json>
 ```
+Update the secret from a combined file, without committing it:
+`cat .env ci-secrets.env | gh secret set ENV_FILE --env staging`  (keep `ci-secrets.env` outside git).
 
 ## iOS
 Blocked on the Apple Developer account and final bundle ID. Until then tick `ios_compile_check` when running **Pipeline** manually (no signing).
