@@ -11,8 +11,8 @@ See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 
 Version name = tag, build number = GitHub run number. AAB, `mapping.txt` and Dart symbols are kept as artifacts for 30 days.
 
-## GitHub secrets (Environment `staging`)
-One secret per key, named exactly like the key in `.env`, so *Settings > Environments > staging* shows what is configured.
+## GitHub secrets (Environment `main`)
+One secret per key, named exactly like the key in `.env`, so *Settings > Environments > main* shows what is configured.
 The pipeline writes them into the app's `.env` (and generates `dart_defines.json` from it). Empty/unset keys are skipped.
 
 **App config** (same names as `.env`): `API_BASE_URL`, `CDN_BASE_URL`, `DISCOURSE_URL`, `SUPPORT_EMAIL`, `TERMS_URL`,
@@ -29,7 +29,7 @@ The pipeline writes them into the app's `.env` (and generates `dart_defines.json
 | `ANDROID_KEY_PASSWORD` | key password |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Google Play service-account JSON key |
 
-Add a secret: `gh secret set NAME --env staging < file` (or the GitHub UI). A **new app config key** also needs its name
+Add a secret: `gh secret set NAME --env main < file` (or the GitHub UI). A **new app config key** also needs its name
 added to the `env:` block and `APP_KEYS` of the "Write config" step in `.github/workflows/pipeline.yml`.
 Everything in the bundled `.env` is readable from the app: never put server-side secrets in it.
 
