@@ -1,0 +1,4 @@
+# Workflow and release-signing changes need owner review (they can exfiltrate secrets).
+/.github/ @krishna-adra
+/android/app/build.gradle.kts @krishna-adra
+/codemagic.yaml @krishna-adra

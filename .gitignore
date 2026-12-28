@@ -52,3 +52,11 @@ dart_defines.json
 
 # Runtime config bundled as an asset (holds keys)
 /.env
+
+# Signing material - never commit
+*.p8
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+key.properties

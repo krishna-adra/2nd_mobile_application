@@ -88,6 +88,14 @@ android {
     }
 }
 
+// In CI a release artifact must never be debug-signed: fail instead of silently using the debug key.
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { Regex("(assemble|bundle|package)Release").containsMatchIn(it.name) }
+    if (buildsRelease && System.getenv("CI") == "true" && releaseSigningProperties == null) {
+        throw GradleException("Release build in CI requires android/key.properties (release signing). Refusing to sign with the debug key.")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
