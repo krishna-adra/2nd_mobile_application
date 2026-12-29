@@ -22,6 +22,46 @@
 | Backend | Same REST API as the web app, configured through `.env` |
 | Offline demo | `USE_MOCK=true` runs the whole app on `assets/mock/` fixtures |
 
+## Screenshots
+
+Rendered from the real screens on the offline mock data (`USE_MOCK`), at phone size with the Manrope font. Photos and logos that come from the network show placeholders. Regenerate with `flutter test tool/screenshots/screenshots_test.dart` (see `tool/screenshots/`).
+
+### Professional
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/professional-login.png" width="170" alt="Login"><br><sub>Login</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-home.png" width="170" alt="Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-jobs.png" width="170" alt="Jobs"><br><sub>Jobs</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-job-detail.png" width="170" alt="Job detail"><br><sub>Job detail</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-learn.png" width="170" alt="Learn"><br><sub>Learn</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/professional-agents.png" width="170" alt="2C Agents"><br><sub>2C Agents</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-job-scout-results.png" width="170" alt="Job Scout results"><br><sub>Job Scout results</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-resume-builder.png" width="170" alt="Resume Builder"><br><sub>Resume Builder</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-profile.png" width="170" alt="Profile and resume tabs"><br><sub>Profile and resume tabs</sub></td>
+    <td align="center"><img src="docs/screenshots/professional-private-details.png" width="170" alt="Private Profile Details"><br><sub>Private Profile Details</sub></td>
+  </tr>
+</table>
+
+### Employer
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/employer-login.png" width="170" alt="Sign up"><br><sub>Sign up</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-home.png" width="170" alt="Home"><br><sub>Home</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-post-job.png" width="170" alt="Post a job"><br><sub>Post a job</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-applicants.png" width="170" alt="Applicants"><br><sub>Applicants</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-applicant-locked.png" width="170" alt="Free plan: locked data"><br><sub>Free plan: locked data</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/employer-pool.png" width="170" alt="Talent pool"><br><sub>Talent pool</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-pricing.png" width="170" alt="Pricing (Free plan)"><br><sub>Pricing (Free plan)</sub></td>
+    <td align="center"><img src="docs/screenshots/employer-profile.png" width="170" alt="Profile"><br><sub>Profile</sub></td>
+  </tr>
+</table>
+
 ## Screens and views
 
 Bottom navigation differs per role. Every screen lives in `lib/app/<role>/<area>/`.
