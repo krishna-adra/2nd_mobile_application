@@ -1,16 +1,161 @@
-# 2nd Careers — Flutter app (professional)
+<p align="center">
+  <img src="assets/images/brand-wordmark.png" alt="2nd Careers - Infinite Possibilities" width="420">
+</p>
 
-Mobile app for the 2nd Careers platform. It mirrors the Next.js web app's structure and logic; the web app stays the source of truth for behavior and the design canvas for visuals.
+<p align="center">
+  Job portal app for retired and experienced professionals, and the employers who hire them.<br>
+  Flutter &middot; Android &amp; iOS &middot; one app, two roles (professional and employer)
+</p>
 
-## Run
+---
+
+## Overview
+
+2nd Careers helps experienced professionals find their next role, learn, and build a resume with AI agents, and helps employers post jobs, review applicants and search a talent pool. The Next.js web app is the source of truth for behaviour, endpoints, validation messages and payment flows; this app is its mobile counterpart and mirrors the web's structure.
+
+| | |
+|---|---|
+| Framework | Flutter (Dart `^3.13`), `provider` state, Material 3 with the Manrope font |
+| Platforms | Android and iOS only (no web or desktop target) |
+| Roles | `professional` and `employer` (sub-admins and recruiters are employer variants); the backend's `user_role` decides the side at login |
+| App ids | Android `com.secondcareers.second_careers`, iOS `com.secondcareers.secondcareers` |
+| Backend | Same REST API as the web app, configured through `.env` |
+| Offline demo | `USE_MOCK=true` runs the whole app on `assets/mock/` fixtures |
+
+## Screens and views
+
+Bottom navigation differs per role. Every screen lives in `lib/app/<role>/<area>/`.
+
+### Everyone (sign in and sign up)
+
+| View | What it does |
+|---|---|
+| Splash, onboarding, pathway | Intro slides, then choose Professional or Employer |
+| Login, forgot and reset password, check email | Email and password sign-in, verification mail with a resend timer |
+| Professional sign-up | Account, About you, Career story, success (location mismatch confirm) |
+| Employer sign-up | Account, company details, success |
+
+### Professional (tabs: Home, Jobs, Learn, Agents, Me)
+
+| Area | Views |
+|---|---|
+| **Home** | Recommended jobs carousel, profile strength, 2C Agents row, guided tour |
+| **Jobs** | All, recommended, saved and applied jobs; filters and sort; job detail; apply flow (profile-not-ready sheet, Job-Customised resume sheet, resume and cover letter sheet) |
+| **Learn** | Resources, live events and questions, on-demand videos, book and pay, community (2C Exchange) |
+| **Agents** | **Job Scout** (chat, results with Best/Good/Close match badges, filters, past and saved searches, Excel export) and **Resume Builder** (Navi chat, live profile with word-diff compare, templates, customised resume per job, previous conversations, private profile details) |
+| **Me (profile)** | Photo, personal details, resume card with three tabs (Your Resume, 2C Resume, Customised Resume), About, Experience, Education, Skills, Preferences, Languages, Additional information, social links, intro video, Private Profile Details |
+| **More** | Account menu with app version, notifications, pricing, help and help videos, Navi assistant |
+
+### Employer (tabs: Home, Applicants, Pool, Me)
+
+| Area | Views |
+|---|---|
+| **Home** | Job posts with status and sort, remaining posts, job details and menu, guided tour |
+| **Post a job** | Four-step form, templates, drafts, preview, publish, edit |
+| **Applicants** | List with filter and sort, applicant detail with documents, best fit, shortlist, reject, notes, invite to interview (with attachments); locked candidate data on the free plan |
+| **Pool** | Talent pool with filters, profile, invite, share |
+| **Me (profile)** | Organisation and about edit, logo, team users (add, assign job, delete), plan |
+| **Pricing and payments** | Plans (Free trial for India, Express, Premium, Platinum), checkout, in-app payment WebView, success, failure and pending states |
+| **More** | Notifications, help |
+
+> Design source: the app wireframe (a Design canvas artifact) holds every screen above, including loading, empty and error states. Ask the team for access.
+
+## Architecture
+
+### Layers
+
+```
+ Screens (lib/app)            what the user sees; one folder per feature
+      |  watch / read
+ Stores (lib/store)           ChangeNotifier state, one per feature, scoped to the session
+      |  call
+ Services (lib/services)      one service per backend domain, on top of ApiClient
+      |  parse
+ Models (lib/models)          typed models with fromJson
+      |
+ ApiClient + endpoints        token refresh, errors, mock mode; paths only in ApiEndpoints / EmployerEndpoints
+```
+
+Widgets in `lib/components` are reusable and know nothing about routes. Static UI text and options come from `assets/json` through `lib/json`, so copy matches the web.
+
+### Folder structure
+
+```
+2ndcareers-flutter/
+  lib/
+    main.dart                     start-up: config, orientation, error handling
+    app/                          screens, routes, guard, providers        [web: app/]
+      app.dart                    MaterialApp, theme, deep-link handling
+      auth/                       splash, onboarding, login, sign-up, password screens
+      common/                     app routes, role routes, AuthGuard, providers, offline screen
+      professional/
+        shell/                    bottom-tab shell (Home, Jobs, Learn, Agents, Me)
+        home/  jobs/  learn/  agents/  community/  profile/
+        pricing/  notifications/  help/
+      employer/
+        shell/                    bottom-tab shell (Home, Applicants, Pool, Me)
+        home/  post_job/  applicants/  pool/  profile/  pricing/
+        notifications/  help/  auth/
+        employer_<area>_routes.dart + employer_<area>_providers.dart per area
+    components/                   reusable widgets                         [web: components/]
+      common/                     buttons, cards, chips, fields, layout, media, nav (account drawer,
+                                  version label), sheets, skeleton loaders
+      auth/  professional/  employer/    feature widgets (agents/resume, jobs/apply, profile tabs,
+                                         free_plan locks, tour, ...)
+    services/
+      api/                        ApiClient, ApiEndpoints, EmployerEndpoints, mock fixtures, errors
+      auth/  common/              auth calls, deep links, downloads, permissions, places
+      professional/  employer/    one service per domain (jobs, profile, scout, resume builder,
+                                  resume tailor, apply, SIL tracking, pricing, pool, ...)
+    store/                        ChangeNotifier stores: common/ professional/ employer/
+    models/                       typed models: common/ professional/ employer/
+    json/                         loaders for static UI data in assets/json
+    validate/                     form validators with the web's messages
+    utils/                        token and flag storage, url_crypto (AES port), toast, links,
+                                  file pickers, text to PDF, Excel export, payment helpers
+    stylesheet/                   AppColors, AppText, AppSpacing, AppRadius, AppShadows, AppTheme
+    public/                       AppIcons, AppImages, AppSvgs registries (no raw asset paths)
+    config/                       AppConfig (.env, dart-define, defaults), CDN urls
+  assets/
+    json/                         static UI data (tour, pricing, agents, resume builder ...)
+    mock/                         API fixtures for mock mode (no real data)
+    images/  icons/  fonts/       brand logo, illustrations, Manrope font
+  test/                           about 1,100 tests: stores, requests, screens, deep links, payments, perf
+  docs/                           PROJECT_DOCUMENTATION.md, RELEASING.md, deep-links.md, guides
+  tool/                           gen_brand_assets.py (app icon and splash generator)
+  android/  ios/                  native projects (signing, deep links, permissions)
+  .github/workflows/pipeline.yml  CI: checks, debug build, version tag, Play release
+```
+
+Conventions: design tokens only (no raw colours), icons via `AppIcons`, images via `AppImages`, endpoints via `ApiEndpoints` / `EmployerEndpoints` (never raw strings), one widget per file, tokens only in secure storage. See `docs/PROJECT_DOCUMENTATION.md` for the full guide.
+
+## Getting started
 
 ```
 flutter pub get
-# a .env file must exist in the project root (see Configuration)
+# create .env in the project root (see Configuration below); the build fails without the file
 flutter run
 ```
 
-All configuration lives in `.env` (see Configuration below).
+```
+flutter analyze
+flutter test
+```
+
+Releases: every green push to `main` gets a version tag, and a tag builds a signed bundle for Google Play. See `docs/RELEASING.md`.
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| `docs/PROJECT_DOCUMENTATION.md` | Full project guide: architecture, state, API client, payments, testing |
+| `docs/CLIENT_TECHNICAL_APPROACH.md` | Technical approach for stakeholders |
+| `docs/RELEASING.md` | Release pipeline, secrets, versioning, rollback |
+| `docs/deep-links.md` | App Links, Universal Links and the `secondcareers://` scheme |
+
+---
+
+# Reference
 
 ## Platforms
 
@@ -69,26 +214,6 @@ Google Cloud setup (otherwise the sheet shows Google's own status, e.g. `REQUEST
 
 
 Tapping the field opens a search sheet (300ms debounce, one session token per search, optional `countryCode`). The chosen place maps like the web: `city` = first component's long name, `country` = component typed `country` (`PlacePick`); a place must be picked, typed text is not accepted. Without a key the sheet falls back to the free Photon (OpenStreetMap) search so mock mode and tests keep working. Search/details failures show Google's status and message in the sheet.
-
-## Structure (Next.js equivalent in brackets)
-
-```
-lib/
-  app/          screens by feature + route table, guard, providers   [app/]
-  components/   reusable widgets, grouped by feature                [components/]
-  services/     api client + endpoints, one service per domain      [services/]
-  store/        ChangeNotifier stores                               [store/]
-  models/       typed models with fromJson
-  json/         loaders for static UI data                          [json/json_data]
-  validate/     form validators with the web's messages             [validate/]
-  utils/        hashing, token storage, toast                       [utils/]
-  stylesheet/   colors, text, spacing, radius, shadows, theme       [globals.css]
-  public/       AppIcons, AppImages, AppSvgs registries             [public/]
-assets/
-  json/         static UI data      mock/   API fixtures (no real data)
-```
-
-Inside `app/`, `components/`, `store/`, `models/`, `json/` and `validate/`: `professional/` holds everything for the signed-in professional (home, jobs, learn, agents, profile, notifications, community, pricing, help, shell), `common/` holds what is shared (routes, guard, offline, buttons, fields, cards, session and user stores), and `auth/` holds the sign-in and signup screens and their widgets.
 
 ## Employer side
 
@@ -163,7 +288,7 @@ Web share links open in the app (Android App Links, iOS Universal Links and the 
 
 ## Known gaps
 
-Social sign-in, intro-video upload, Vimeo playback in-app (opens in the browser), real push delivery (needs a Firebase project; only the notification permission is handled), iOS build and signing (the project is set up but has never been built: no Mac was available), and sharing an event link (the web has no event share and its event slug is encrypted).
+Social sign-in, Vimeo playback in-app (opens in the browser), real push delivery (needs a Firebase project; only the notification permission is handled), iOS build and signing (the project is set up but has never been built: no Mac was available), and sharing an event link (the web has no event share and its event slug is encrypted).
 
 
 Profile photo and logo sheets: Camera uses `image_picker` (`utils/camera_capture_service.dart`, `utils/pick_camera_photo.dart`; 1600px wide, quality 85) and feeds the same `PickedDocument` validation and upload as the gallery. Camera access goes through `PermissionGate` first (see Permissions). Delete icons use `BusyIconButton` with per-item keys in `ProfileStore.isBusy` (`ProfileBusyKeys`).
@@ -256,10 +381,3 @@ Profiling:
 4. Impeller is the default renderer on Android and iOS, so there is no shader compilation jank and no SkSL shader warm-up step; do not pass `--bundle-sksl-path`.
 
 Static analysis: `analysis_options.yaml` enables performance lints (const constructors and literals, `use_decorated_box`, `sized_box_for_whitespace`, `avoid_unnecessary_containers`, `unnecessary_lambdas`, `prefer_final_locals`, `unawaited_futures`, `cancel_subscriptions`, `close_sinks`, `avoid_print`). `dart fix --apply` fixes most findings automatically; `flutter analyze` must stay at zero issues.
-#   2 n d - c a r e e r - a p p  
- #   2 n d - c a r e e r - a p p  
- #   2 n d - c a r e e r - a p p  
- "# 2nd-career-app" 
-#   2 n d - c a r e e r - a p p  
- #   2 n d _ m o b i l e _ a p p l i c a t i o n  
- 

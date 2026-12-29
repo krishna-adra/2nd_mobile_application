@@ -9,6 +9,8 @@ See `docs/2ndCareers_Release_Pipeline_Guide.pdf` for the full design.
 3. The AAB is built, signed with the upload key, and uploaded to Play **internal** testing (status `draft` until the app has had a first manual release; switch the dispatch input to `completed` afterwards).
 4. Promote to production in Play Console (staged rollout 10% -> 50% -> 100%).
 
+**Bumping the version.** The workflow only adds 1 to the last number (`1.0.1` -> `1.0.2`). To start a new minor or major version, change `version:` in `pubspec.yaml` before merging to `main`, e.g. `version: 1.1.0+1` -> next tag `v1.1.0`, then `v1.1.1`, ...; `version: 2.0.0+1` -> `v2.0.0`, then `v2.0.1`, ... The part after `+` is ignored. The app shows the installed version (`Version 1.0.1 (42)`) at the bottom of the account menu; it is the tag and the run number only for builds made from a tag, a debug or local build shows the `pubspec.yaml` version.
+
 Version name = tag, build number = GitHub run number. AAB, `mapping.txt` and Dart symbols are kept as artifacts for 30 days.
 
 ## GitHub secrets (Environment `main`)
