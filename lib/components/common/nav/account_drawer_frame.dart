@@ -8,6 +8,7 @@ import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_radius.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
+import 'app_version_label.dart';
 import 'initials_avatar.dart';
 
 const double _kDrawerWidth = 312;
@@ -91,6 +92,8 @@ class AccountDrawerFrame extends StatelessWidget {
               const Divider(height: 1, color: AppColors.border),
               const SizedBox(height: AppSpacing.xs),
               footer,
+              const SizedBox(height: AppSpacing.xs),
+              const AppVersionLabel(),
             ],
           ),
         ),
