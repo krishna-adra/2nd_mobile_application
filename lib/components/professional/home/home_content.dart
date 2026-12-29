@@ -38,6 +38,9 @@ class HomeContent extends StatelessWidget {
     required this.onCommunity,
     required this.onAgents,
     required this.onTakeTour,
+    this.onBuildResume,
+    this.onJobScout,
+    this.onResumeBuilder,
   });
 
   final Widget header;
@@ -54,6 +57,9 @@ class HomeContent extends StatelessWidget {
   final VoidCallback onCommunity;
   final VoidCallback onAgents;
   final VoidCallback onTakeTour;
+  final VoidCallback? onBuildResume;
+  final VoidCallback? onJobScout;
+  final VoidCallback? onResumeBuilder;
 
   Widget _jobs(HomeData home) {
     if (percent <= kHomeStatsMaxPercent) {
@@ -93,6 +99,7 @@ class HomeContent extends StatelessWidget {
                     percent: percent,
                     onCompleteProfile: onCompleteProfile,
                     onExploreLearning: onExploreLearning,
+                    onBuildResume: onBuildResume,
                   ),
           ),
           if (home == null && isLoading)
@@ -118,6 +125,8 @@ class HomeContent extends StatelessWidget {
               onLearn: onExploreLearning,
               onCommunity: onCommunity,
               onAgents: onAgents,
+              onJobScout: onJobScout,
+              onResumeBuilder: onResumeBuilder,
             ),
           ),
           Padding(

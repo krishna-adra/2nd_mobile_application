@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -8,15 +10,14 @@ import '../../../json/professional/agents_json.dart';
 import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../store/common/nav_store.dart';
+import '../../../store/professional/resume_builder_store.dart';
 import '../../../store/professional/scout_store.dart';
-import '../../../utils/toast.dart';
 import 'agents_routes.dart';
 
 const double _kListBottomPadding = 88; // leaves room for the Navi button
 const String _kTagline = 'AI that works for your career';
 const String _kTitle = '2C Agents';
-const String _kNotifyMessage =
-    'Thanks! We’ll let you know when 2C Resume Builder is ready.';
+const String _kResumeBuilderImage = 'agent_two';
 
 /// Agents tab: the list of 2C agents. Logs a visit each time the tab is opened.
 class AgentsScreen extends StatefulWidget {
@@ -45,10 +46,16 @@ class _AgentsScreenState extends State<AgentsScreen> {
   }
 
   void _handleAgentPressed(AgentInfo info) {
-    if (info.isLive) {
-      Navigator.pushNamed(context, AgentsRoutes.jobScout);
+    if (info.image == _kResumeBuilderImage) {
+      // web: the link is tracked as the `get_started` Navi event.
+      unawaited(
+        context.read<ResumeBuilderStore>().builder.track('get_started', {
+          'source': '2c_agents_page',
+        }),
+      );
+      Navigator.pushNamed(context, AgentsRoutes.resumeBuilder);
     } else {
-      showToast(context, _kNotifyMessage);
+      Navigator.pushNamed(context, AgentsRoutes.jobScout);
     }
   }
 

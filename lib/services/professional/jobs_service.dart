@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../models/common/picked_document.dart';
 import '../../models/professional/job.dart';
 import '../../models/professional/job_filters.dart';
@@ -8,6 +10,7 @@ import '../api/api_exception.dart';
 import '../api/api_response.dart';
 import '../api/multipart_files.dart';
 import 'apply_form.dart';
+import 'sil_service.dart';
 
 const String _fallbackError = 'Something went wrong. Please try again.';
 const String _sortKey = 'sort';
@@ -22,9 +25,15 @@ typedef QuestionAnswer = ({String questionId, String answer});
 /// Jobs endpoints (web: the job functions in `services/professional/index.js`).
 /// Pages are 1-based; the backend returns 10 jobs per page.
 class JobsService {
-  JobsService(this._api);
+  JobsService(this._api, {SilService? sil})
+    : _sil = sil; // ignore: prefer_initializing_formals
 
   final ApiClient _api;
+  final SilService? _sil;
+
+  /// SIL `sil` field for an action on [jobId]: the list it came from and its position.
+  Map<String, dynamic> _silContext(int jobId) =>
+      _sil?.context(jobId) ?? const {};
 
   Future<ApiResponse> _post(
     String path,
@@ -110,8 +119,10 @@ class JobsService {
 
   /// One job with every detail field (web: `handle_get_individual_job`).
   Future<Job> fetchDetail(int jobId) async {
+    final click = _sil?.takeClick(jobId);
     final res = await _post(ApiEndpoints.selectedJobDetails, {
       'job_id': '$jobId',
+      'sil': ?click,
     });
     final data = res.data;
     final first = data is List && data.isNotEmpty ? data.first : data;
@@ -125,12 +136,15 @@ class JobsService {
   Future<String> save(int jobId) async {
     final res = await _post(ApiEndpoints.professionalJobSave, {
       'job_id': jobId,
+      if (_sil != null) 'sil': _silContext(jobId),
     });
     return res.message;
   }
 
-  Future<void> unsave(int jobId) =>
-      _post(ApiEndpoints.unsaveJob, {'job_id': jobId});
+  Future<void> unsave(int jobId) => _post(ApiEndpoints.unsaveJob, {
+    'job_id': jobId,
+    if (_sil != null) 'sil': _silContext(jobId),
+  });
 
   /// Applies with multipart form data like the web and returns the backend's
   /// confirmation message. [resumeFile] replaces the saved resume [resumeName].
@@ -142,6 +156,7 @@ class JobsService {
     bool requiresCoverLetter = false,
     PickedDocument? resumeFile,
     PickedDocument? coverLetterFile,
+    String resumeType = '',
   }) async {
     final fields = applyFormFields(
       jobId: jobId,
@@ -151,6 +166,12 @@ class JobsService {
       resumeName: resumeName,
       resumeFileName: requiresResume ? resumeFile?.name : null,
       hasCoverLetterFile: coverLetterFile != null,
+      sil: _sil == null
+          ? null
+          : jsonEncode({
+              ..._silContext(jobId),
+              if (resumeType.isNotEmpty) 'resume_type': resumeType,
+            }),
     );
     final files = [
       if (requiresCoverLetter && coverLetterFile != null)
@@ -186,6 +207,7 @@ class JobsService {
       'action_type': actionType,
       'selected_options': options,
       'professional_recommendation_feedback_text': text,
+      if (_sil != null) 'sil': _silContext(jobId),
     }, isOk: (r) => r.isSuccess || r.errorCode == _alternateSuccessCode);
     return res.message.isEmpty ? 'Feedback submitted.' : res.message;
   }

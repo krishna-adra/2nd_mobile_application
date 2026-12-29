@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../models/professional/learning_resource.dart';
 import '../../../stylesheet/app_spacing.dart';
 import 'article_card.dart';
 import 'learn_actions.dart';
+import '../../../services/professional/learning_service.dart';
+
+import 'package:provider/provider.dart';
+
 import '../../../utils/download_trigger.dart';
 import '../../../utils/external_link.dart';
 import 'resource_details_sheet.dart';
@@ -23,6 +29,8 @@ class ResourcesSection extends StatelessWidget {
   void _handleTap(BuildContext context, LearningResource resource) {
     final link = resourceLink(resource);
     if (link.isEmpty) {
+      // Web: opening the detail counts a view; a failed count is ignored.
+      unawaited(context.read<LearningService>().countResourceView(resource.id));
       showResourceDetails(context, resource);
     } else {
       openUrl(

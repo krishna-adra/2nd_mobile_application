@@ -26,7 +26,8 @@ FormErrors validateJobFeedback({
 
 /// Applying (web `apply_job_validator`): every pre-screening question needs
 /// an answer; a required resume needs the saved one or a newly chosen file; a
-/// required cover letter needs a file.
+/// required cover letter needs a file. A customised or 2C resume
+/// ([hasTailoredResume]) stands in for the saved one.
 FormErrors validateApplyJob({
   required int? jobId,
   required bool requiresResume,
@@ -34,12 +35,16 @@ FormErrors validateApplyJob({
   required List<String> answers,
   bool useExistingResume = true,
   bool hasResumeFile = false,
+  bool hasTailoredResume = false,
   bool requiresCoverLetter = false,
   bool hasCoverLetter = false,
 }) {
   return {
     ...validateJobId(jobId),
-    if (requiresResume && useExistingResume && existingResume.isEmpty)
+    if (requiresResume &&
+        useExistingResume &&
+        existingResume.isEmpty &&
+        !hasTailoredResume)
       'user_resume': 'Existing resume is required',
     if (requiresResume && !useExistingResume && !hasResumeFile)
       'resume': 'Resume is required',
@@ -48,4 +53,17 @@ FormErrors validateApplyJob({
     for (var i = 0; i < answers.length; i++)
       if (answers[i].trim().isEmpty) 'question_$i': 'Answer is required',
   };
+}
+
+/// Toast for a failed apply validation (web: `handle_apply_job`).
+String applyErrorMessage(FormErrors errors) {
+  final missingResume =
+      errors.containsKey('resume') || errors.containsKey('user_resume');
+  final missingCover = errors.containsKey('cover_letter_file');
+  if (missingResume && missingCover) {
+    return 'Please upload your resume and cover letter';
+  }
+  if (missingResume) return 'Please upload your resume';
+  if (missingCover) return 'Please upload your cover letter';
+  return 'Please fill in all fields';
 }

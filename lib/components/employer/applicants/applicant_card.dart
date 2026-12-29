@@ -10,6 +10,7 @@ import '../../../stylesheet/app_text.dart';
 import '../../common/cards/surface_card.dart';
 import 'applicant_avatar.dart';
 import 'applicant_status_chip.dart';
+import '../free_plan/locked_value.dart';
 import 'status_action_button.dart';
 
 const double _kAvatarGap = 14;
@@ -25,9 +26,13 @@ class ApplicantCard extends StatelessWidget {
     required this.onOpen,
     required this.onShortlist,
     required this.onReject,
+    this.isLocked = false,
   });
 
   final Applicant applicant;
+
+  /// Free plan: [applicant] holds placeholders, shown as locked values.
+  final bool isLocked;
 
   /// The decision running for this applicant: its button spins, the other waits.
   final StatusAction? busyAction;
@@ -51,7 +56,9 @@ class ApplicantCard extends StatelessWidget {
                 imagePath: applicant.profileImage,
               ),
               const SizedBox(width: _kAvatarGap),
-              Expanded(child: _Summary(applicant: applicant)),
+              Expanded(
+                child: _Summary(applicant: applicant, isLocked: isLocked),
+              ),
               if (status != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 ApplicantStatusChip(status: status),
@@ -93,9 +100,10 @@ class ApplicantCard extends StatelessWidget {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.applicant});
+  const _Summary({required this.applicant, required this.isLocked});
 
   final Applicant applicant;
+  final bool isLocked;
 
   @override
   Widget build(BuildContext context) {
@@ -105,10 +113,18 @@ class _Summary extends StatelessWidget {
         Row(
           children: [
             Flexible(
-              child: Text(
-                applicant.fullName,
-                style: AppText.titleSmall.copyWith(height: 1.35),
-              ),
+              child: isLocked
+                  ? Align(
+                      alignment: Alignment.centerLeft,
+                      child: LockedValue(
+                        masked: applicant.fullName,
+                        style: AppText.titleSmall,
+                      ),
+                    )
+                  : Text(
+                      applicant.fullName,
+                      style: AppText.titleSmall.copyWith(height: 1.35),
+                    ),
             ),
             if (applicant.hasNotes) ...[
               const SizedBox(width: 6),
@@ -127,12 +143,14 @@ class _Summary extends StatelessWidget {
           _Line(
             icon: AppIcons.jobsOutline,
             text: applicant.jobTitle,
+            isLocked: isLocked,
             topGap: AppSpacing.xxs,
           ),
         if (applicant.city.isNotEmpty)
           _Line(
             icon: AppIcons.location,
             text: applicant.city,
+            isLocked: isLocked,
             topGap: AppSpacing.xxs,
           ),
       ],
@@ -141,7 +159,14 @@ class _Summary extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text, required this.topGap});
+  const _Line({
+    required this.icon,
+    required this.text,
+    required this.topGap,
+    this.isLocked = false,
+  });
+
+  final bool isLocked;
 
   final IconData icon;
   final String text;
@@ -157,14 +182,19 @@ class _Line extends StatelessWidget {
           ExcludeSemantics(child: Icon(icon, size: 16, color: AppColors.muted)),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              text,
-              style: AppText.labelLarge.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.subtle,
-                height: 1.3,
-              ),
-            ),
+            child: isLocked
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: LockedValue(masked: text, style: AppText.labelLarge),
+                  )
+                : Text(
+                    text,
+                    style: AppText.labelLarge.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.subtle,
+                      height: 1.3,
+                    ),
+                  ),
           ),
         ],
       ),

@@ -6,9 +6,12 @@ import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
 import '../../common/chips/meta_pill.dart';
+import '../free_plan/locked_section.dart';
 import 'applicant_file_card.dart';
 import 'detail_section_card.dart';
 import 'detail_timeline_entry.dart';
+
+void _noop() {}
 
 /// The profile sections under the header card: About, Experience, Education,
 /// Skills, Preferences, Languages and the uploaded documents. A section with
@@ -18,7 +21,13 @@ class ApplicantDetailSections extends StatelessWidget {
     super.key,
     required this.detail,
     required this.onView,
+    this.isLocked = false,
+    this.onUpgrade = _noop,
   });
+
+  /// Free plan: the resume and cover letter are blurred behind an upgrade prompt.
+  final bool isLocked;
+  final VoidCallback onUpgrade;
 
   final ApplicantDetail detail;
 
@@ -88,16 +97,28 @@ class ApplicantDetailSections extends StatelessWidget {
           ]),
         ),
       if (detail.resumeName.isNotEmpty)
-        ApplicantFileCard(
-          label: 'Resume',
-          fileName: detail.resumeName,
-          onView: () => onView('Resume', detail.resumePath),
+        LockedSection(
+          isLocked: isLocked,
+          label: 'the resume',
+          onUpgrade: onUpgrade,
+          child: ApplicantFileCard(
+            label: 'Resume',
+            fileName: detail.resumeName,
+            onView: isLocked ? null : () => onView('Resume', detail.resumePath),
+          ),
         ),
       if (detail.coverLetterName.isNotEmpty)
-        ApplicantFileCard(
-          label: 'Cover letter',
-          fileName: detail.coverLetterName,
-          onView: () => onView('Cover letter', detail.coverLetterPath),
+        LockedSection(
+          isLocked: isLocked,
+          label: 'the cover letter',
+          onUpgrade: onUpgrade,
+          child: ApplicantFileCard(
+            label: 'Cover letter',
+            fileName: detail.coverLetterName,
+            onView: isLocked
+                ? null
+                : () => onView('Cover letter', detail.coverLetterPath),
+          ),
         ),
     ];
     return Column(

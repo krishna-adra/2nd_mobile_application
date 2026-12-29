@@ -141,4 +141,13 @@ void main() {
     expect(h.external, ['https://$_host/pricing']);
     expect(h.opened, ['${AppRoutes.home}|null']);
   });
+
+  testWidgets('sub-user invite opens reset password for the email while signed out', (tester) async {
+    final h = _Harness(signedIn: false);
+    await tester.pumpWidget(h.app(AppRoutes.login));
+    await h.service.handleUri(Uri.parse('https://$_host/create_sub_user_password?email_id=c3ViQGFjbWUuY29t'));
+    await tester.pumpAndSettle();
+    expect(h.opened, ['${AppRoutes.resetPassword}|sub@acme.com']);
+    expect(h.service.pending, isNull);
+  });
 }

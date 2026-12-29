@@ -12,6 +12,7 @@ final RegExp _expiredPayment = RegExp(
   'expired|unpaid|beta|trial_expired',
   caseSensitive: false,
 );
+final RegExp _freePlan = RegExp('free', caseSensitive: false);
 const String _yes = 'Y';
 const Set<String> _stripeFlags = {'yes', 'y'};
 
@@ -82,6 +83,9 @@ class EmployerPlanStatus {
 
   String get gateway => paidWithStripe || !isIndian ? 'stripe' : 'razorpay';
 
+  /// Whether the employer is on the Free plan (web: `/free/i.test(pricing_category)`).
+  bool get isFreePlan => _freePlan.hasMatch(plan);
+
   bool get isExpired => _expiredPayment.hasMatch(paymentStatus);
 
   bool get isLive => _livePayment.hasMatch(paymentStatus) && remainingDays > 0;
@@ -92,7 +96,11 @@ class EmployerPlanStatus {
       remainingDays > 0 && (assistedJobsLeft > 0 || jobsLeft > 0);
 
   /// The plan name shown to the user ("Basic" is sold as "Express").
-  String get displayPlan => plan == 'Basic' ? 'Express' : plan;
+  String get displayPlan => plan == 'Basic'
+      ? 'Express'
+      : isFreePlan
+      ? 'Free'
+      : plan;
 
   /// The notice at the top of the pricing page, or null without a plan.
   String? bannerText({DateTime? now}) {

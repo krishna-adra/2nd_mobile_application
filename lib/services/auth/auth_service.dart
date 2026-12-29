@@ -163,6 +163,19 @@ class AuthService {
     _messageOrThrow(res, 'Something went wrong. Please try again.');
   }
 
+  /// Removes the resume saved on the server for a signup in progress (web:
+  /// `/delete_file` with `{email_id, file}`, `file` being the saved file name).
+  Future<void> deleteSignupResume({
+    required String email,
+    required String file,
+  }) async {
+    final res = await _api.post(
+      ApiEndpoints.deleteFile,
+      body: {'email_id': email, 'file': file},
+    );
+    _messageOrThrow(res, 'Something went wrong. Please try again.');
+  }
+
   String _messageOrThrow(ApiResponse res, String fallback) {
     if (res.isSuccess) return res.message;
     throw ApiException(

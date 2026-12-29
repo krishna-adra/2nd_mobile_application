@@ -12,11 +12,14 @@ import '../../../components/employer/applicants/applicants_error_view.dart';
 import '../../../components/employer/applicants/applicants_page_header.dart';
 import '../../../components/employer/applicants/document_viewer_screen.dart';
 import '../../../components/employer/applicants/notes_sheet.dart';
+import '../../../components/employer/free_plan/upgrade_locked_dialog.dart';
 import '../../../models/employer/applicant_detail.dart';
 import '../../../models/employer/applicant_media.dart';
 import '../../../models/employer/applicant_route_args.dart';
 import '../../../models/employer/applicant_status.dart';
+import '../../../models/employer/free_plan_mask.dart';
 import '../../../models/employer/status_action.dart';
+import '../../../store/common/user_store.dart';
 import '../../../store/employer/applicant_detail_store.dart';
 import '../../../store/employer/applicants_store.dart';
 import '../../../stylesheet/app_colors.dart';
@@ -84,6 +87,9 @@ class _ApplicantDetailScreenState extends State<ApplicantDetailScreen> {
     final store = context.watch<ApplicantDetailStore>();
     final detail = store.detail;
     final isLoading = !_hasStarted || store.isLoading;
+    final isLocked = isFreePricingPlan(
+      context.watch<UserStore>().summary?.pricingCategory,
+    );
     return Scaffold(
       backgroundColor: AppColors.bg,
       body: Column(
@@ -92,14 +98,16 @@ class _ApplicantDetailScreenState extends State<ApplicantDetailScreen> {
             bottom: false,
             child: ApplicantsPageHeader(title: 'Applicant'),
           ),
-          Expanded(child: _content(store, detail, isLoading)),
+          Expanded(child: _content(store, detail, isLoading, isLocked)),
         ],
       ),
       // A bottom bar (not part of the body) keeps floating toasts above the Invite button.
       bottomNavigationBar: !isLoading && detail != null
           ? ApplicantDetailBar(
               isInvited: detail.isInvited,
-              onInvite: _handleInvite,
+              onInvite: isLocked
+                  ? () => UpgradeLockedDialog.show(context)
+                  : _handleInvite,
             )
           : null,
     );
@@ -109,6 +117,7 @@ class _ApplicantDetailScreenState extends State<ApplicantDetailScreen> {
     ApplicantDetailStore store,
     ApplicantDetail? detail,
     bool isLoading,
+    bool isLocked,
   ) {
     const padding = EdgeInsets.fromLTRB(
       AppSpacing.gutter,
@@ -155,24 +164,36 @@ class _ApplicantDetailScreenState extends State<ApplicantDetailScreen> {
         padding: padding,
         children: [
           ApplicantProfileCard(
-            detail: detail,
+            detail: isLocked ? detail.masked() : detail,
+            isLocked: isLocked,
             busyAction: store.busyAction,
-            onShortlist: () => ApplicantDecisions.toggleShortlist(
-              context,
-              current: detail.status,
-              setStatus: setShortlist,
-            ),
-            onReject: () => ApplicantDecisions.toggleReject(
-              context,
-              current: detail.status,
-              applicantName: detail.fullName,
-              reasons: listStore.statics?.rejectReasons ?? const [],
-              setStatus: setReject,
-            ),
-            onNotes: () => _handleNotes(store, detail),
+            onShortlist: isLocked
+                ? () => UpgradeLockedDialog.show(context)
+                : () => ApplicantDecisions.toggleShortlist(
+                    context,
+                    current: detail.status,
+                    setStatus: setShortlist,
+                  ),
+            onReject: isLocked
+                ? () => UpgradeLockedDialog.show(context)
+                : () => ApplicantDecisions.toggleReject(
+                    context,
+                    current: detail.status,
+                    applicantName: detail.fullName,
+                    reasons: listStore.statics?.rejectReasons ?? const [],
+                    setStatus: setReject,
+                  ),
+            onNotes: isLocked
+                ? () => UpgradeLockedDialog.show(context)
+                : () => _handleNotes(store, detail),
           ),
           const SizedBox(height: AppSpacing.cardGap),
-          ApplicantDetailSections(detail: detail, onView: _handleView),
+          ApplicantDetailSections(
+            detail: isLocked ? detail.masked() : detail,
+            onView: _handleView,
+            isLocked: isLocked,
+            onUpgrade: () => UpgradeLockedDialog.show(context),
+          ),
         ],
       ),
     );

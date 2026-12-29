@@ -14,7 +14,6 @@ class HomeDashboard {
     this.totalJobs = 0,
     this.assistedJobs = 0,
     this.assistedJobsLeft = 0,
-    this.isUnlimitedJobs = false,
     this.isFirstVisit = false,
   });
 
@@ -32,7 +31,6 @@ class HomeDashboard {
       totalJobs: readInt(map, 'total_jobs'),
       assistedJobs: readInt(map, 'assisted_jobs'),
       assistedJobsLeft: readInt(map, 'assisted_jobs_left'),
-      isUnlimitedJobs: map['is_unlimited_jobs'] == true,
       isFirstVisit: isFirstVisit,
     );
   }
@@ -42,15 +40,13 @@ class HomeDashboard {
   final int totalJobs;
   final int assistedJobs;
   final int assistedJobsLeft;
-  final bool isUnlimitedJobs;
   final bool isFirstVisit;
 
   /// "1/1" as on the board and the web header.
   String get assistedSearchLabel => '$assistedJobsLeft/$assistedJobs';
 
-  /// "Unlimited", or "left/total" like the web.
-  String get remainingPostsLabel =>
-      isUnlimitedJobs ? 'Unlimited' : '$jobsLeft/$totalJobs';
+  /// "left/total" like the web.
+  String get remainingPostsLabel => '$jobsLeft/$totalJobs';
 
   HomeDashboard withJobs(List<HomeJob> next) => HomeDashboard(
     jobs: next,
@@ -58,7 +54,6 @@ class HomeDashboard {
     totalJobs: totalJobs,
     assistedJobs: assistedJobs,
     assistedJobsLeft: assistedJobsLeft,
-    isUnlimitedJobs: isUnlimitedJobs,
     isFirstVisit: isFirstVisit,
   );
 }

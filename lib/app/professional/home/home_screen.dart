@@ -22,6 +22,7 @@ import '../../../store/professional/tour_store.dart';
 import '../../../stylesheet/app_colors.dart';
 import '../../common/app_routes.dart';
 import '../../common/offline/offline_view.dart';
+import '../agents/agents_routes.dart';
 import '../jobs/jobs_routes.dart';
 import '../notifications/notification_prompt.dart';
 
@@ -103,6 +104,11 @@ class _HomeScreenState extends State<HomeScreen> with TabRevisit {
     jobsSubTab: isFeatured ? _kJobsSubTabRecommended : _kJobsSubTabAll,
   );
 
+  /// "Build My Resume" and the 2C Resume Builder link open Navi's resume
+  /// builder directly (web: `/professional/2c_agent/resume_builder`).
+  void _openResumeBuilder() =>
+      Navigator.pushNamed(context, AgentsRoutes.resumeBuilder);
+
   Widget _header(UserSummary? user, HomeData? data) {
     final fallbackName = data?.userName.split(' ').first ?? '';
     return HomeHeader(
@@ -138,6 +144,9 @@ class _HomeScreenState extends State<HomeScreen> with TabRevisit {
         onCommunity: () => Navigator.pushNamed(context, AppRoutes.community),
         onAgents: () => _openTab(MainTab.agents),
         onTakeTour: _handleTakeTour,
+        onBuildResume: _openResumeBuilder,
+        onResumeBuilder: _openResumeBuilder,
+        onJobScout: () => Navigator.pushNamed(context, AgentsRoutes.jobScout),
       ),
     );
   }

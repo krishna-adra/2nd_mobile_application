@@ -13,7 +13,6 @@
         "profile_percentage": 100,
         "pricing_category": "Premium",
         "payment_status": "Active",
-        "is_unlimited_jobs": true,
         "user_role": "employer",
         "company_name": "Northwind Labs",
         "remaining_days": 120

@@ -9,6 +9,8 @@ import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
 import '../../common/cards/surface_card.dart';
 import '../../professional/jobs/job_action_button.dart';
+import '../../../models/employer/free_plan_mask.dart';
+import '../free_plan/locked_value.dart';
 import 'applicant_avatar.dart';
 import 'applicant_status_chip.dart';
 import 'status_action_button.dart';
@@ -28,9 +30,13 @@ class ApplicantProfileCard extends StatelessWidget {
     required this.onShortlist,
     required this.onReject,
     required this.onNotes,
+    this.isLocked = false,
   });
 
   final ApplicantDetail detail;
+
+  /// Free plan: [detail] holds placeholders, shown as locked values.
+  final bool isLocked;
   final StatusAction? busyAction;
   final VoidCallback onShortlist;
   final VoidCallback onReject;
@@ -58,9 +64,25 @@ class ApplicantProfileCard extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(detail.fullName, style: AppText.titleLarge),
+                      child: isLocked
+                          ? Align(
+                              alignment: Alignment.centerLeft,
+                              child: LockedValue(
+                                masked: detail.fullName,
+                                style: AppText.titleLarge,
+                              ),
+                            )
+                          : Text(detail.fullName, style: AppText.titleLarge),
                     ),
-                    if (detail.headline.isNotEmpty)
+                    if (isLocked)
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpacing.xxs),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: LockedValue(masked: kMaskedJobTitle),
+                        ),
+                      )
+                    else if (detail.headline.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.xxs),
                         child: Text(
@@ -86,11 +108,23 @@ class ApplicantProfileCard extends StatelessWidget {
           const Divider(height: 1, color: AppColors.border),
           const SizedBox(height: AppSpacing.md),
           if (detail.email.isNotEmpty)
-            _ContactRow(icon: AppIcons.mailOutline, text: detail.email),
+            _ContactRow(
+              icon: AppIcons.mailOutline,
+              text: detail.email,
+              isLocked: isLocked,
+            ),
           if (detail.city.isNotEmpty)
-            _ContactRow(icon: AppIcons.location, text: detail.city),
+            _ContactRow(
+              icon: AppIcons.location,
+              text: detail.city,
+              isLocked: isLocked,
+            ),
           if (detail.phone.isNotEmpty)
-            _ContactRow(icon: AppIcons.phone, text: detail.phone),
+            _ContactRow(
+              icon: AppIcons.phone,
+              text: detail.phone,
+              isLocked: isLocked,
+            ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -137,7 +171,13 @@ class ApplicantProfileCard extends StatelessWidget {
 }
 
 class _ContactRow extends StatelessWidget {
-  const _ContactRow({required this.icon, required this.text});
+  const _ContactRow({
+    required this.icon,
+    required this.text,
+    this.isLocked = false,
+  });
+
+  final bool isLocked;
 
   final IconData icon;
   final String text;
@@ -151,13 +191,18 @@ class _ContactRow extends StatelessWidget {
           ExcludeSemantics(child: Icon(icon, size: 20, color: AppColors.muted)),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
-            child: Text(
-              text,
-              style: AppText.bodyLarge.copyWith(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            child: isLocked
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: LockedValue(masked: text),
+                  )
+                : Text(
+                    text,
+                    style: AppText.bodyLarge.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
           ),
         ],
       ),

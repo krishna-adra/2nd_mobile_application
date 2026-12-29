@@ -40,6 +40,11 @@ class JobsStore extends ChangeNotifier {
   JobFilterOptions _options = const JobFilterOptions();
   JobsJson? _statics;
   List<Job> _recommended = const [];
+  String _allSearchId = '';
+
+  /// Id of the All Jobs search behind the list, kept across its pages (SIL
+  /// tracking); empty until the backend sends one.
+  String get allSearchId => _allSearchId;
 
   /// The user's own country: the web sends it as `country` unless a country
   /// was picked in the filters.
@@ -166,6 +171,7 @@ class JobsStore extends ChangeNotifier {
   Future<void> _fetchFirstPage(JobsTab tab) async {
     final requestId = _requestIds[tab]! + 1;
     _requestIds[tab] = requestId;
+    if (tab == JobsTab.all) _allSearchId = '';
     _set(
       tab,
       listOf(tab).copyWith(
@@ -233,6 +239,9 @@ class JobsStore extends ChangeNotifier {
       ];
     }
     if (page.options != null) _options = page.options!;
+    if (tab == JobsTab.all && page.searchId.isNotEmpty) {
+      _allSearchId = page.searchId;
+    }
     _set(
       tab,
       state.copyWith(

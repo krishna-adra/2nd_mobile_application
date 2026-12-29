@@ -20,6 +20,7 @@ abstract final class AppIcons {
   static const check = Icons.check_rounded;
   static const checkCircle = Icons.check_circle_rounded;
   static const radioOff = Icons.radio_button_unchecked_rounded;
+  static const radioOn = Icons.radio_button_checked_rounded;
   static const mailSent = Icons.mark_email_read_rounded;
   static const lockReset = Icons.lock_reset_rounded;
   static const roleProfessional = Icons.work_history_rounded;
@@ -146,6 +147,7 @@ abstract final class AppIcons {
   // Employer pricing and checkout
   static const bolt = Icons.bolt_rounded;
   static const celebration = Icons.celebration_rounded;
+  static const gift = Icons.card_giftcard_rounded;
   static const remove = Icons.remove_rounded;
 
   // Employer post-a-job wizard

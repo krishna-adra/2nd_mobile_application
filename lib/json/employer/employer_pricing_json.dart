@@ -12,7 +12,6 @@ class EmployerPricingJson {
   const EmployerPricingJson({
     required this.plans,
     required this.popularPlan,
-    required this.yearEndOffer,
     required this.gstNote,
     required this.planData,
     required this.assistPrice,
@@ -27,7 +26,6 @@ class EmployerPricingJson {
             EmployerPricingPlan.fromJson(p),
         ],
         popularPlan: (json['popular_plan'] ?? '') as String,
-        yearEndOffer: (json['year_end_offer'] ?? '') as String,
         gstNote: (json['gst_note'] ?? '') as String,
         planData: json['plan_data'] as Map<String, dynamic>? ?? const {},
         assistPrice: _strings(json['assist_price']),
@@ -49,7 +47,6 @@ class EmployerPricingJson {
 
   final List<EmployerPricingPlan> plans;
   final String popularPlan;
-  final String yearEndOffer;
   final String gstNote;
 
   /// Checkout numbers per lower-case plan name (web: `plan_data`).
@@ -59,8 +56,28 @@ class EmployerPricingJson {
 
   List<String> get planTitles => [for (final p in plans) p.title];
 
+  /// The plans an account can see: the Free plan is for India only (web:
+  /// `is_indian_user || item.title !== "Free"`).
+  EmployerPricingJson visibleFor(EmployerCurrency currency) =>
+      EmployerPricingJson(
+        plans: [
+          for (final p in plans)
+            if (!p.isIndiaOnly || currency == EmployerCurrency.inr) p,
+        ],
+        popularPlan: popularPlan,
+        gstNote: gstNote,
+        planData: planData,
+        assistPrice: assistPrice,
+        assistLimit: assistLimit,
+      );
+
   /// Plan with its `{assist_price}` and `{assist_limit}` texts filled in for [currency].
-  EmployerPricingPlan? planFor(String title, EmployerCurrency currency) {
+  /// [fromFree] shows the price of an employer coming from the Free plan.
+  EmployerPricingPlan? planFor(
+    String title,
+    EmployerCurrency currency, {
+    bool fromFree = false,
+  }) {
     final plan = plans
         .where((p) => p.title.toLowerCase() == title.toLowerCase())
         .firstOrNull;
@@ -69,17 +86,26 @@ class EmployerPricingJson {
       'assist_price': assistPrice[currency.key] ?? '',
       'assist_limit': assistLimit[currency.key] ?? '',
     };
-    return plan.withFeatures([
+    final resolved = plan.withFeatures([
       for (final f in plan.features) f.resolved(tokens),
     ]);
+    return fromFree ? resolved.forFreeUser() : resolved;
   }
 
   /// Checkout numbers of the plan called [title], or null for an unknown plan.
-  EmployerPlanRules? rulesFor(String title, EmployerCurrency currency) {
+  ///
+  /// [fromFree] applies the Free to Express base price (web: 40000 INR).
+  EmployerPlanRules? rulesFor(
+    String title,
+    EmployerCurrency currency, {
+    bool fromFree = false,
+  }) {
     final data = planData[title.toLowerCase()];
-    return data is Map<String, dynamic>
-        ? EmployerPlanRules.fromJson(data, currency)
-        : null;
+    if (data is! Map<String, dynamic>) return null;
+    final rules = EmployerPlanRules.fromJson(data, currency);
+    return fromFree && title.toLowerCase() == 'express'
+        ? rules.forFreeUpgrade(currency)
+        : rules;
   }
 
   /// The "assisted search costs ..." sentence under the plans.

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show HttpClient, SocketException;
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -57,7 +58,8 @@ const Set<String> _refreshableMessages = {
 class ApiClient {
   ApiClient({required TokenStorage tokens, http.Client? client})
     : _tokens = tokens, // ignore: prefer_initializing_formals
-      _http = client ?? IOClient(HttpClient()..connectionTimeout = _connectTimeout);
+      _http =
+          client ?? IOClient(HttpClient()..connectionTimeout = _connectTimeout);
 
   final TokenStorage _tokens;
   final http.Client _http;
@@ -83,11 +85,7 @@ class ApiClient {
       return _send('GET', path, query: query, authHeaders: authHeaders);
     }
     final key = '${role.headerValue} $path $query';
-    return _inFlightGets[key] ??= _send(
-      'GET',
-      path,
-      query: query,
-    ).whenComplete(() {
+    return _inFlightGets[key] ??= _send('GET', path, query: query).whenComplete(() {
       // A block body: returning the removed future would make it await itself.
       _inFlightGets.remove(key);
     });
@@ -119,11 +117,18 @@ class ApiClient {
     Map<String, String>? authHeaders,
     bool retried = false,
   }) async {
+    final isAbsolute = path.startsWith('http');
     if (isMock) {
-      return readMockFixture(path, role: role, authHeaders: authHeaders);
+      return readMockFixture(
+        isAbsolute ? Uri.parse(path).path : path,
+        role: role,
+        authHeaders: authHeaders,
+      );
     }
 
-    final uri = Uri.parse('${AppConfig.apiBaseUrl}$path')
+    // An absolute address (the Flue agent worker) replaces the API base, as
+    // an absolute URL does in axios.
+    final uri = Uri.parse(isAbsolute ? path : '${AppConfig.apiBaseUrl}$path')
         .replace(queryParameters: query?.map((k, v) => MapEntry(k, '$v')));
     final headers = authHeaders == null
         ? await _headers()
@@ -184,6 +189,35 @@ class ApiClient {
     return parsed;
   }
 
+  /// A GET that returns the raw file (web: `responseType: "blob"`), with the
+  /// response headers (`x-resume-name`). Throws [ApiException] on failure.
+  Future<({Uint8List bytes, Map<String, String> headers})> getBytes(
+    String path, {
+    Map<String, dynamic>? query,
+  }) async {
+    if (isMock) throw const ApiException('No file in mock mode');
+    final uri = Uri.parse('${AppConfig.apiBaseUrl}$path')
+        .replace(queryParameters: query?.map((k, v) => MapEntry(k, '$v')));
+    try {
+      final response = await _http
+          .get(uri, headers: await _headers())
+          .timeout(_uploadTimeout);
+      if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
+        throw ApiException(
+          'Could not load the file',
+          code: response.statusCode,
+        );
+      }
+      return (bytes: response.bodyBytes, headers: response.headers);
+    } on SocketException {
+      throw const ApiException(kNetworkErrorMessage, code: kNetworkErrorCode);
+    } on TimeoutException {
+      throw const ApiException(kNetworkErrorMessage, code: kNetworkErrorCode);
+    } on http.ClientException {
+      throw const ApiException(kNetworkErrorMessage, code: kNetworkErrorCode);
+    }
+  }
+
   Future<Map<String, String>> _headers() async {
     final token = await _tokens.readAccess(role: role);
     return {
@@ -241,7 +275,8 @@ class ApiClient {
       final parsed = await _parse(res);
       final data = parsed.data;
       final access = data is Map ? data['access_token'] as String? : null;
-      if (!(parsed.errorCode == 0 || parsed.errorCode == 200) || access == null) {
+      if (!(parsed.errorCode == 0 || parsed.errorCode == 200) ||
+          access == null) {
         return false;
       }
       await _tokens.save(access, role: renewedRole);

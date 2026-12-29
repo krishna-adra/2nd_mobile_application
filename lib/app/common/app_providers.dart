@@ -5,6 +5,7 @@ import '../../json/common/auth_json.dart';
 import '../../json/professional/tour_json.dart';
 import '../../services/api/api_client.dart';
 import '../../services/auth/auth_service.dart';
+import '../../services/professional/sil_service.dart';
 import '../../services/professional/user_service.dart';
 import '../../models/common/user_role.dart';
 import '../../store/common/nav_store.dart';
@@ -36,18 +37,26 @@ List<SingleChildWidget> buildAppProviders({
 }) {
   final auth = AuthService(api, tokens);
   final roles = RoleStore(roleStorage, api, initial: role);
+  final sil = SilService.withTokens(api, tokens);
   return [
     Provider<ApiClient>.value(value: api),
     ChangeNotifierProvider<RoleStore>.value(value: roles),
     ChangeNotifierProvider(
-      create: (_) => SessionStore(auth, tokens, roles, hasToken: hasToken),
+      create: (_) => SessionStore(
+        auth,
+        tokens,
+        roles,
+        hasToken: hasToken,
+        onProfessionalSignOut: (token) =>
+            sil.sendSessionEnd(silReasonLogout, token: token),
+      ),
     ),
     ChangeNotifierProvider(
       create: (_) => SignupStore(auth, authData.professionalSteps),
     ),
     ChangeNotifierProvider(create: (_) => UserStore(UserService(api))),
     ChangeNotifierProvider(create: (_) => NavStore()),
-    ...jobsProviders(api),
+    ...jobsProviders(api, sil),
     ...learnProviders(api),
     ...agentsProviders(api),
     ...homeProviders(api, authData),

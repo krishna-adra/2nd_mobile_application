@@ -8,10 +8,9 @@ PostJobGate gate({
   String payment = 'Active',
   String role = 'employer',
   int jobsLeft = 3,
-  bool unlimited = false,
   int? days = 100,
 }) =>
-    postJobGate(pricingCategory: plan, paymentStatus: payment, userRole: role, jobsLeft: jobsLeft, isUnlimited: unlimited, remainingDays: days);
+    postJobGate(pricingCategory: plan, paymentStatus: payment, userRole: role, jobsLeft: jobsLeft, remainingDays: days);
 
 void main() {
   group('postJobGate', () {
@@ -19,8 +18,17 @@ void main() {
       expect(gate(), PostJobGate.allowed);
     });
 
-    test('an unlimited plan can post with no count left', () {
-      expect(gate(jobsLeft: 0, unlimited: true), PostJobGate.allowed);
+    test('a free plan with days and posts left can post', () {
+      expect(gate(plan: 'Free', payment: 'active', days: 365, jobsLeft: 1), PostJobGate.allowed);
+    });
+
+    test('a free plan must upgrade when expired or out of posts', () {
+      expect(gate(plan: 'Free', days: 0, jobsLeft: 1), PostJobGate.upgrade);
+      expect(gate(plan: 'Free', days: 300, jobsLeft: 0), PostJobGate.upgrade);
+    });
+
+    test('a recruiter on an expired Basic plan is sent to the admin', () {
+      expect(gate(plan: 'Basic', role: 'recruiter', days: 0), PostJobGate.contactAdmin);
     });
 
     test('Basic keeps posting while it has posts, even with no days left', () {

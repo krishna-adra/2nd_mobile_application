@@ -42,7 +42,8 @@ class EmployerPricingPlan {
     required this.units,
     this.tagline = '',
     this.band = '',
-    this.hasOffer = false,
+    this.isIndiaOnly = false,
+    this.fromFreePrices = const {},
   });
 
   factory EmployerPricingPlan.fromJson(Map<String, dynamic> json) =>
@@ -53,7 +54,8 @@ class EmployerPricingPlan {
         band: (json['band'] ?? '') as String,
         billing: (json['billing'] ?? '') as String,
         summary: (json['summary'] ?? '') as String,
-        hasOffer: json['has_offer'] == true,
+        isIndiaOnly: json['india_only'] == true,
+        fromFreePrices: _byCurrency(json['price_from_free']),
         prices: _byCurrency(json['price']),
         units: _byCurrency(json['unit']),
         features: [
@@ -77,8 +79,11 @@ class EmployerPricingPlan {
   /// One line for the compact row shown when the plan is not selected.
   final String summary;
 
-  /// True while the year end offer changes this plan's posting count.
-  final bool hasOffer;
+  /// True for a plan sold in India only (web: Free).
+  final bool isIndiaOnly;
+
+  /// Price text per currency key for an employer coming from the Free plan.
+  final Map<String, String> fromFreePrices;
   final List<EmployerPlanFeature> features;
 
   /// Price text per currency key (`inr`, `usd`).
@@ -105,6 +110,27 @@ class EmployerPricingPlan {
         units: units,
         tagline: tagline,
         band: band,
-        hasOffer: hasOffer,
+        isIndiaOnly: isIndiaOnly,
+        fromFreePrices: fromFreePrices,
       );
+
+  /// The plan with the price an employer on the Free plan pays (web: Express
+  /// costs ₹40,000 after Free); unchanged when it has no such price.
+  EmployerPricingPlan forFreeUser() => fromFreePrices.isEmpty
+      ? this
+      : EmployerPricingPlan(
+          title: title,
+          iconKey: iconKey,
+          billing: billing,
+          summary: summary,
+          features: features,
+          prices: {...prices, ...fromFreePrices},
+          units: units,
+          tagline: tagline,
+          band: band,
+          isIndiaOnly: isIndiaOnly,
+          fromFreePrices: fromFreePrices,
+        );
+
+  bool get isFree => title.toLowerCase() == 'free';
 }

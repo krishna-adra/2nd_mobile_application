@@ -106,6 +106,24 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
 
   void _handleSelected(int index) => setState(() => _selected = index);
 
+  /// Starts the Free plan, then shows its confirmation page.
+  Future<void> _subscribeFree(EmployerPricingStore store) async {
+    final email = context.read<UserStore>().summary?.email ?? '';
+    if (!await store.subscribeFree() || !mounted) {
+      if (mounted) showToast(context, store.error ?? _kFallbackError);
+      return;
+    }
+    unawaited(
+      Navigator.pushNamed(
+        context,
+        EmployerRoutes.freePlanSuccess,
+        arguments: store.status?.email.isNotEmpty == true
+            ? store.status!.email
+            : email,
+      ),
+    );
+  }
+
   Future<void> _subscribe(EmployerPlanStatus status, String planTitle) async {
     if (status.hasUnusedAllowance &&
         !await confirmPlanChange(context, status)) {
@@ -158,6 +176,7 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
     String current,
   ) {
     if (action.isCurrent) return 'Current plan';
+    if (title == kFreePlanTitle) return action.label;
     final isUpgrade =
         action.isEnabled &&
         isEmployerUpgrade(
@@ -170,9 +189,14 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
   }
 
   /// Why a plan cannot be bought, shown under its disabled button.
-  String? _footnoteFor(EmployerPlanAction action, String current) =>
-      action.isEnabled || action.isCurrent
+  String? _footnoteFor(
+    EmployerPlanAction action,
+    String title,
+    String current,
+  ) => action.isEnabled || action.isCurrent
       ? null
+      : title == kFreePlanTitle
+      ? 'The free trial has already been used.'
       : 'You are on $current. Lower plans are not available while it is active.';
 
   Widget _content(
@@ -184,7 +208,11 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
     final currency = status.currency;
     final current = _currentPlan(status, category);
     final index = _selected ?? _initialIndex(data, current);
-    final plan = data.planFor(data.planTitles[index], currency)!;
+    final plan = data.planFor(
+      data.planTitles[index],
+      currency,
+      fromFree: status.isFreePlan,
+    )!;
     final action = _actionFor(data, status, plan.title, current);
     final subscription = _subscription(status);
     final isOwn = action.isCurrent || _isOwn(status, plan.title, current);
@@ -237,13 +265,16 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
             currency: currency,
             band: band,
             isCurrent: isOwn,
-            offerLabel: plan.hasOffer ? data.yearEndOffer : '',
           ),
           for (final (i, title) in data.planTitles.indexed.toList().reversed)
             if (i != index) ...[
               const SizedBox(height: _kCardGap),
               EmployerPlanRow(
-                plan: data.planFor(title, currency)!,
+                plan: data.planFor(
+                  title,
+                  currency,
+                  fromFree: status.isFreePlan,
+                )!,
                 currency: currency,
                 isCurrent:
                     _actionFor(data, status, title, current).isCurrent ||
@@ -268,12 +299,16 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = context.watch<EmployerPricingJson?>();
+    final allPlans = context.watch<EmployerPricingJson?>();
     final store = context.watch<EmployerPricingStore>();
     final category = context.select<UserStore, String>(
       (user) => user.summary?.pricingCategory ?? '',
     );
     final status = store.status;
+    // The Free plan is for India only.
+    final data = allPlans != null && status != null
+        ? allPlans.visibleFor(status.currency)
+        : allPlans;
     final ready = data != null && data.plans.isNotEmpty && status != null;
     final normalisedCategory = category == 'Basic' ? 'Express' : category;
     final current = ready ? _currentPlan(status, normalisedCategory) : '';
@@ -322,9 +357,18 @@ class _EmployerPricingScreenState extends State<EmployerPricingScreen> {
                     current,
                   ),
                   onPressed: selectedAction.isEnabled
-                      ? () => _subscribe(status, data.planTitles[index])
+                      ? () => data.planTitles[index] == kFreePlanTitle
+                            ? _subscribeFree(store)
+                            : _subscribe(status, data.planTitles[index])
                       : null,
-                  footnote: _footnoteFor(selectedAction, current),
+                  isLoading:
+                      store.isSubscribingFree &&
+                      data.planTitles[index] == kFreePlanTitle,
+                  footnote: _footnoteFor(
+                    selectedAction,
+                    data.planTitles[index],
+                    current,
+                  ),
                   secondary: selectedCancel.isVisible
                       ? EmployerCancelButton(
                           action: selectedCancel,

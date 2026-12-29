@@ -55,7 +55,7 @@ class _ScoutComposerState extends State<ScoutComposer> {
   Widget build(BuildContext context) {
     final store = context.watch<ScoutStore>();
     final outOfRuns = store.remainingRuns == 0;
-    final finished = store.searchCompleted || store.searchTimedOut;
+    final finished = store.chatCompleted || store.searchTimedOut;
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.white,
@@ -85,7 +85,10 @@ class _ScoutComposerState extends State<ScoutComposer> {
                   hint: 'Describe the job you want…',
                   onSend: () => _handleSend(store),
                   sendColor: AppColors.action,
-                  enabled: !outOfRuns && !store.isBotTyping,
+                  enabled:
+                      (!outOfRuns || store.showJobs) &&
+                      !store.isBotTyping &&
+                      !store.isConfirmPending,
                   readOnly: store.isReadyToSearch,
                   hasError: _hasError,
                   isSquare: true,
@@ -104,16 +107,20 @@ class _ScoutComposerState extends State<ScoutComposer> {
 
   List<Widget> _finishedActions(ScoutStore store, bool outOfRuns) => [
     _ComposerButton(
-      label: store.searchTimedOut ? 'Re-run the search?' : 'Repeat the search',
+      label: store.searchTimedOut ? 'Re-run the search?' : 'Start a new one',
       filled: true,
-      onTap: outOfRuns ? null : widget.onRunSearch,
+      onTap: store.searchTimedOut
+          ? (outOfRuns ? null : widget.onRunSearch)
+          : (outOfRuns ? null : widget.onStartNew),
     ),
-    const SizedBox(height: AppSpacing.xs),
-    _ComposerButton(
-      label: 'Start a new one',
-      filled: false,
-      onTap: widget.onStartNew,
-    ),
+    if (store.searchTimedOut) ...[
+      const SizedBox(height: AppSpacing.xs),
+      _ComposerButton(
+        label: 'Start a new one',
+        filled: false,
+        onTap: widget.onStartNew,
+      ),
+    ],
   ];
 }
 

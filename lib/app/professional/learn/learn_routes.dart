@@ -1,3 +1,5 @@
+import '../../../models/professional/community_sso.dart';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../models/professional/learning_listing.dart';
@@ -29,7 +31,11 @@ Widget? buildLearnRoute(RouteSettings settings) => switch (settings.name) {
     listing: settings.arguments as LearningListing,
   ),
   LearnRoutes.bookPay => BookPayScreen(slug: settings.arguments as String),
-  AppRoutes.community => const CommunityScreen(),
+  AppRoutes.community => CommunityScreen(
+    sso: settings.arguments is CommunitySso
+        ? settings.arguments as CommunitySso
+        : null,
+  ),
   AppRoutes.pricing => const PricingScreen(),
   AppRoutes.help => const HelpScreen(),
   _ => null,

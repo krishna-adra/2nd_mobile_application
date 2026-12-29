@@ -11,9 +11,19 @@ const double _kAgentIcon = 52;
 
 /// Highlighted "2C Agents" row under the bento tiles.
 class AgentsRow extends StatelessWidget {
-  const AgentsRow({super.key, required this.onTap});
+  const AgentsRow({
+    super.key,
+    required this.onTap,
+    this.onJobScout,
+    this.onResumeBuilder,
+  });
 
   final VoidCallback onTap;
+
+  /// Each sub-title links to its own page (web: `page_link`); the whole row
+  /// opens the Agents tab.
+  final VoidCallback? onJobScout;
+  final VoidCallback? onResumeBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +80,22 @@ class AgentsRow extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 3),
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        _SubLink(
+                          label: '2C Job Scout',
+                          onTap: onJobScout ?? onTap,
+                        ),
+                        _SubLink(
+                          label: '2C Resume Builder',
+                          onTap: onResumeBuilder ?? onTap,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
                     Text(
-                      '2C Job Scout · your AI-powered career agent',
+                      'Your AI-powered career agents',
                       style: AppText.bodyMedium.copyWith(
                         fontSize: 12,
                         height: 1.4,
@@ -86,6 +110,40 @@ class AgentsRow extends StatelessWidget {
                 color: AppColors.muted,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An underlined sub-title that opens its own page without opening the row.
+class _SubLink extends StatelessWidget {
+  const _SubLink({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      link: true,
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: AppText.labelLarge.copyWith(
+                color: AppColors.primary,
+                decoration: TextDecoration.underline,
+              ),
+            ),
           ),
         ),
       ),

@@ -7,11 +7,14 @@ import '../../../components/common/layout/tab_revisit.dart';
 import '../../../components/common/cards/surface_card.dart';
 import '../../../components/common/skeleton/profile_skeleton.dart';
 import '../../../components/professional/profile/load_error_view.dart';
+import '../../../components/professional/profile/private_details_card.dart';
 import '../../../components/professional/profile/profile_details_list.dart';
 import '../../../components/professional/profile/profile_header_card.dart';
 import '../../../components/professional/profile/profile_strength_bar.dart';
 import '../../../components/professional/profile/profile_top_bar.dart';
+import '../../../components/professional/profile/profile_video_sheet.dart';
 import '../../../components/professional/profile/resume_card.dart';
+import '../../../components/professional/profile/resume_tabs.dart';
 import '../../../components/professional/tour/tour_keys.dart';
 import '../../../components/professional/tour/tour_gate.dart';
 import '../../../components/professional/tour/tour_tab_visibility.dart';
@@ -28,7 +31,7 @@ import '../../../store/professional/tour_store.dart';
 import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
-import '../../../utils/toast.dart';
+import '../../../utils/external_link.dart';
 import '../../common/app_routes.dart';
 import '../../common/offline/offline_view.dart';
 import 'profile_file_actions.dart';
@@ -46,8 +49,6 @@ bool _hasProfile(ProfileStore store) => store.profile != null;
   return (countOf(JobsTab.applied), countOf(JobsTab.saved));
 }
 
-const String _kUnavailableMessage =
-    'This is not available in the app yet. Please use the website.';
 const double _kCardGap = 12;
 const double _kStrengthPadding = 18;
 
@@ -83,12 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> with TabRevisit {
     jobs.refresh(JobsTab.saved);
   }
 
-  void _showUnavailable() => showToast(context, _kUnavailableMessage);
-
   Widget _content(ProfileData profile, ProfileStore store) {
     // Only the two totals matter here, not every change to the Jobs lists.
-    final (appliedCount, savedCount) = context
-        .select<JobsStore, (int?, int?)>(_jobCounts);
+    final (appliedCount, savedCount) = context.select<JobsStore, (int?, int?)>(
+      _jobCounts,
+    );
     final summary = context.select<UserStore, UserSummary?>((u) => u.summary);
     return AppRefresh(
       onRefresh: store.refresh,
@@ -122,14 +122,20 @@ class _ProfileScreenState extends State<ProfileScreen> with TabRevisit {
             ),
           ),
           const SizedBox(height: _kCardGap),
-          ResumeCard(
+          ResumeTabs(
             key: TourKeys.profileResume,
-            profile: profile,
-            isBusy: store.isSaving,
-            isDeleting: store.isBusy(ProfileBusyKeys.resume),
-            onView: () => ProfileFileActions.viewResume(context, profile),
-            onUpload: () => ProfileFileActions.uploadResume(context, profile),
-            onDelete: () => ProfileFileActions.deleteResume(context),
+            original: ResumeCard(
+              profile: profile,
+              isBusy: store.isSaving,
+              isParsing: store.isBusy(ProfileBusyKeys.resumeUpload),
+              isDeleting: store.isBusy(ProfileBusyKeys.resume),
+              onView: () => ProfileFileActions.viewResume(context, profile),
+              onDownload: () =>
+                  ProfileFileActions.downloadResume(context, profile),
+              onOpenConverter: () => openUrl(context, kResumeConvertUrl),
+              onUpload: () => ProfileFileActions.uploadResume(context, profile),
+              onDelete: () => ProfileFileActions.deleteResume(context),
+            ),
           ),
           const SizedBox(height: AppSpacing.section),
           Semantics(
@@ -140,7 +146,17 @@ class _ProfileScreenState extends State<ProfileScreen> with TabRevisit {
             ),
           ),
           const SizedBox(height: _kCardGap),
-          ProfileDetailsList(profile: profile, onUnavailable: _showUnavailable),
+          ProfileDetailsList(
+            profile: profile,
+            onVideo: () => ProfileFileActions.manageVideo(context, profile),
+          ),
+          if (store.isBusy(ProfileBusyKeys.videoUpload))
+            const Padding(
+              padding: EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(kVideoUploading, style: AppText.bodySmall),
+            ),
+          const SizedBox(height: _kCardGap),
+          const PrivateDetailsCard(),
         ],
       ),
     );

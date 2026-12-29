@@ -1,6 +1,7 @@
 import 'employer_org_profile.dart';
 
 const String _kEmployerRole = 'employer';
+const int _kFreeUsers = 0;
 const int _kBasicUsers = 1;
 const int _kPremiumUsers = 2;
 const int _kPlatinumUsers = 5;
@@ -51,6 +52,7 @@ class TeamViewer {
   /// Users the plan includes, or null when the plan has no limit rule.
   int? get userLimit {
     final plan = pricingCategory.toLowerCase();
+    if (plan.contains('free')) return _kFreeUsers;
     if (plan.contains('basic')) return _kBasicUsers;
     if (plan.contains('premium')) return _kPremiumUsers;
     if (plan.contains('platinum')) return _kPlatinumUsers;

@@ -1,6 +1,9 @@
 import 'employer_plan_status.dart';
 
 const int _kLastDays = 7;
+
+/// Title of the Free plan card.
+const String kFreePlanTitle = 'Free';
 final RegExp _subscribedStatus = RegExp(
   'active|trialing',
   caseSensitive: false,
@@ -13,6 +16,12 @@ final RegExp _cancelledStatus = RegExp(
   'cancelled|canceled',
   caseSensitive: false,
 );
+
+final RegExp _livePlanStatus = RegExp('trialing|active', caseSensitive: false);
+
+/// Index of [title] in [titles] ignoring case, or -1.
+int _indexOf(List<String> titles, String title) =>
+    titles.indexWhere((t) => t.toLowerCase() == title.toLowerCase());
 
 /// What a plan's call to action shows (web: `PricingCard` button logic).
 class EmployerPlanAction {
@@ -38,6 +47,18 @@ class EmployerPlanAction {
   }) {
     final isActivePlan = planTitle.toLowerCase() == currentPlan.toLowerCase();
     final payment = status.paymentStatus;
+    if (planTitle.toLowerCase() == kFreePlanTitle.toLowerCase()) {
+      // Web: "Get Free Trial", disabled once the trial has started; it is the
+      // current plan while a free plan is running.
+      return EmployerPlanAction(
+        label: 'Get Free Trial',
+        isEnabled: !status.isTrialStarted,
+        isCurrent:
+            status.isFreePlan &&
+            _livePlanStatus.hasMatch(payment) &&
+            status.remainingDays > 0,
+      );
+    }
     final isSubscribed = _subscribedStatus.hasMatch(payment) && isActivePlan;
     const subscribe = EmployerPlanAction(
       label: 'Subscribe',
@@ -60,7 +81,7 @@ class EmployerPlanAction {
     if (_cancelledStatus.hasMatch(payment) && isActivePlan) return subscribed;
     if (isSubscribed) return subscribed;
     final upgrade =
-        planTitles.indexOf(planTitle) - planTitles.indexOf(currentPlan);
+        _indexOf(planTitles, planTitle) - _indexOf(planTitles, currentPlan);
     final blocked = !status.isCancelled && upgrade <= 0;
     return EmployerPlanAction(
       label: 'Subscribe',
@@ -78,10 +99,10 @@ bool isEmployerUpgrade({
   required List<String> planTitles,
   required String currentPlan,
 }) {
-  final from = planTitles.indexOf(currentPlan);
+  final from = _indexOf(planTitles, currentPlan);
   return currentPlan.isNotEmpty &&
       !status.isExpired &&
       status.remainingDays > 0 &&
       from >= 0 &&
-      planTitles.indexOf(planTitle) > from;
+      _indexOf(planTitles, planTitle) > from;
 }

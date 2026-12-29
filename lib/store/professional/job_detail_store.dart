@@ -156,6 +156,7 @@ class JobDetailStore extends ChangeNotifier {
     String resumeName = '',
     PickedDocument? resumeFile,
     PickedDocument? coverLetterFile,
+    String resumeType = '',
   }) {
     if (_applying.contains(job.id)) {
       return Future.value((ok: false, message: ''));
@@ -172,6 +173,7 @@ class JobDetailStore extends ChangeNotifier {
         requiresCoverLetter: job.requiredCoverLetter,
         resumeFile: resumeFile,
         coverLetterFile: coverLetterFile,
+        resumeType: resumeType,
       );
       _update(job.copyWith(appliedStatus: _appliedStatus));
       if (job.isRecommended) _lists.removeRecommended(job.id);

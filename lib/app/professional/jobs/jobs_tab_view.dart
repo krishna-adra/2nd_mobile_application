@@ -20,6 +20,7 @@ import '../../../components/professional/jobs/recommended_banner.dart';
 import '../../../components/professional/jobs/applied_summary_row.dart';
 import '../../../json/professional/jobs_json.dart';
 import '../../../models/professional/job.dart';
+import '../../../services/professional/sil_service.dart';
 import '../../../store/professional/job_detail_store.dart';
 import '../../../store/professional/job_list_state.dart';
 import '../../../store/professional/jobs_store.dart';
@@ -144,11 +145,40 @@ class _JobsTabViewState extends State<JobsTabView> with TabRevisit {
     _store.clearAllFilters();
   }
 
-  void _openJob(Job job) => Navigator.pushNamed(
-    context,
-    JobsRoutes.detail,
-    arguments: JobDetailArgs(id: job.id, source: widget.tab, seed: job),
-  );
+  /// The All and Recommended lists report the tap to SIL before opening the job.
+  void _trackClick(Job job) {
+    final surface = switch (widget.tab) {
+      JobsTab.all => silSurfaceAll,
+      JobsTab.recommended => silSurfaceRecommended,
+      _ => null,
+    };
+    if (surface == null) return;
+    final index = _store
+        .listOf(widget.tab)
+        .jobs
+        .indexWhere((j) => j.id == job.id);
+    final position = SilService.listPosition(index < 0 ? 0 : index);
+    final sil = context.read<SilService>();
+    sil.recordClick(jobId: job.id, surface: surface, position: position);
+    final searchId = widget.tab == JobsTab.all ? _store.allSearchId : '';
+    unawaited(
+      sil.sendEvent(
+        silEventItemClicked,
+        job.id,
+        properties: {'search_id': searchId.isEmpty ? null : searchId},
+        sil: {'surface': surface, 'position': position},
+      ),
+    );
+  }
+
+  void _openJob(Job job) {
+    _trackClick(job);
+    Navigator.pushNamed(
+      context,
+      JobsRoutes.detail,
+      arguments: JobDetailArgs(id: job.id, source: widget.tab, seed: job),
+    );
+  }
 
   Widget _card(Job job, JobsStore store) {
     if (widget.tab == JobsTab.applied) {
@@ -179,7 +209,8 @@ class _JobsTabViewState extends State<JobsTabView> with TabRevisit {
 
   Widget _header(JobListState state, JobsStore store) {
     final statics = store.statics;
-    final sortOptions = widget.tab == JobsTab.applied || widget.tab == JobsTab.saved
+    final sortOptions =
+        widget.tab == JobsTab.applied || widget.tab == JobsTab.saved
         ? statics?.appliedSortOptions
         : statics?.sortOptions;
     final sortLabel =
@@ -283,10 +314,7 @@ class _JobsTabViewState extends State<JobsTabView> with TabRevisit {
       );
     }
     if (state.jobs.isEmpty) {
-      return RefreshableState(
-        onRefresh: _pull,
-        child: _empty(store, state),
-      );
+      return RefreshableState(onRefresh: _pull, child: _empty(store, state));
     }
     return _list(state, store);
   }
@@ -310,9 +338,7 @@ class _JobsTabViewState extends State<JobsTabView> with TabRevisit {
     final tab = widget.tab;
     final isAll = tab == JobsTab.all;
     // Only this list's own changes rebuild it, not the other three tabs'.
-    final state = context.select<JobsStore, JobListState>(
-      (s) => s.listOf(tab),
-    );
+    final state = context.select<JobsStore, JobListState>((s) => s.listOf(tab));
     context.select<JobsStore, JobsJson?>((s) => s.statics);
     if (isAll) context.select<JobsStore, Object>((s) => s.filtersKey);
     final store = context.read<JobsStore>();

@@ -83,7 +83,11 @@ class _EmployerCheckoutScreenState extends State<EmployerCheckoutScreen> {
         context.read<EmployerCheckoutStore>().start(
           plan: plan.title,
           status: status,
-          rules: data.rulesFor(plan.title, status.currency),
+          rules: data.rulesFor(
+            plan.title,
+            status.currency,
+            fromFree: status.isFreePlan,
+          ),
         ),
       );
     });
@@ -220,7 +224,11 @@ class _EmployerCheckoutScreenState extends State<EmployerCheckoutScreen> {
     final status = pricing.status;
     final plan = status == null
         ? null
-        : data?.planFor(widget.plan, status.currency);
+        : data?.planFor(
+            widget.plan,
+            status.currency,
+            fromFree: status.isFreePlan,
+          );
     if (data != null && status != null && plan == null) _leaveForPricing();
     final isBlocked =
         data != null &&

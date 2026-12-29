@@ -1,7 +1,8 @@
 /// Text fields of `/professional_job_apply`, matching what the web's
 /// `handle_apply_job` appends to its `FormData` (a missing value is the
 /// literal string "null", as `FormData.append(key, null)` produces).
-/// The resume and cover letter files are added by the caller.
+/// The resume and cover letter files are added by the caller. [sil] is the
+/// SIL tracking JSON (where the application was made, which resume kind).
 const String _kNull = 'null';
 
 Map<String, String> applyFormFields({
@@ -12,6 +13,7 @@ Map<String, String> applyFormFields({
   String resumeName = '',
   String? resumeFileName,
   bool hasCoverLetterFile = false,
+  String? sil,
 }) {
   return {
     if (requiresCoverLetter && !hasCoverLetterFile) 'cover_letter': _kNull,
@@ -26,5 +28,6 @@ Map<String, String> applyFormFields({
       'questions_list[$i][answer]': answers[i].answer,
     },
     'job_id': '$jobId',
+    'sil': ?sil,
   };
 }

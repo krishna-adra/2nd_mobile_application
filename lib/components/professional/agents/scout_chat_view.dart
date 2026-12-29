@@ -5,7 +5,9 @@ import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
 import '../../../store/professional/scout_store.dart';
+import '../../../utils/scout_message_html.dart';
 import 'chat_bubble.dart';
+import 'scout_option_buttons.dart';
 import 'typing_dots.dart';
 
 const Duration _kScrollDuration = Duration(milliseconds: 200);
@@ -65,9 +67,33 @@ class _ScoutChatViewState extends State<ScoutChatView> {
                 return const ChatBubble(child: TypingDots());
               }
               final message = messages[i];
-              return ChatBubble(
-                text: message.text.replaceAll(r'\n', '\n'),
-                fromUser: message.fromUser,
+              if (message.fromUser) {
+                return ChatBubble(
+                  text: message.text.replaceAll(r'\n', '\n'),
+                  fromUser: true,
+                );
+              }
+              final parsed = parseScoutMessage(message.text);
+              final isLast = i == messages.length - 1;
+              final isMulti = isScoutMultiSelect(message.text);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (parsed.paragraphs.isNotEmpty)
+                    ChatBubble(text: parsed.paragraphs.join('\n\n')),
+                  if (isLast && parsed.options.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    ScoutOptionButtons(
+                      options: parsed.options,
+                      isMulti: isMulti,
+                      selected: store.selectedOptions,
+                      enabled: !store.isBotTyping && !store.isSearching,
+                      onTap: (option) => isMulti
+                          ? store.toggleOption(option.value)
+                          : store.selectOption(option.value),
+                    ),
+                  ],
+                ],
               );
             },
           ),

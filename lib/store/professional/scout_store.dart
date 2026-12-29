@@ -8,10 +8,10 @@ import '../../models/professional/scout_job.dart';
 import '../../models/professional/scout_search.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/professional/scout_service.dart';
+import '../../utils/scout_message_html.dart';
 
 const Duration _kPollInterval = Duration(seconds: 10);
-const int _kMaxPollAttempts = 25;
-const String _kSearchType = 'response_api';
+const int _kMaxPollAttempts = 30;
 const String _kRunsUsedUp =
     'You’ve used all your runs for today. Your runs will reset at 12:00 AM.';
 
@@ -56,6 +56,14 @@ class ScoutStore extends ChangeNotifier {
   Object? _feedbackId;
   String? _error;
   Future<void> Function()? _retryAction;
+  ScoutFilterResults _filters = ScoutFilterResults.none;
+  bool _chatCompleted = false;
+  String _jobRole = '';
+  List<String> _selectedOptions = const [];
+
+  /// Asks the user to confirm the last run of the day; set by the Job Scout
+  /// screen. Null means no confirmation (tests, headless use).
+  Future<bool> Function()? confirmLastRun;
 
   List<ChatMessage> get messages => UnmodifiableListView(_messages);
   List<ScoutJob> get jobs => UnmodifiableListView(_jobs);
@@ -70,6 +78,26 @@ class ScoutStore extends ChangeNotifier {
   String get resultType => _resultType;
   String get searchId => _searchId;
   String? get error => _error;
+  ScoutFilterResults get filters => _filters;
+  bool get chatCompleted => _chatCompleted;
+  String get jobRole => _jobRole;
+  List<String> get selectedOptions => _selectedOptions;
+
+  /// Whether the filter flow splits the results into "Filtered" and "Other".
+  bool get hasFilterResults => _filters.isActive;
+
+  /// Jobs shown in the tab: the filtered ones (or the other ones) while the
+  /// filter flow is active, else every job.
+  int get displayedCount =>
+      _filters.isActive ? _filters.displayedCount : _jobs.length;
+
+  /// True while Navi's last message waits for "Confirm & Search"; the answer
+  /// box stays locked until the user presses it (web: `is_confirm_pending`).
+  bool get isConfirmPending =>
+      _messages.isNotEmpty &&
+      !_messages.last.fromUser &&
+      isScoutConfirmPending(_messages.last.text);
+
   bool get isOutOfRuns => _started && !_botTyping && _remainingRuns == 0;
   Object? get savingId => _savingId;
   Object? get feedbackId => _feedbackId;
@@ -124,20 +152,57 @@ class ScoutStore extends ChangeNotifier {
   }
 
   /// Returns false when [text] is empty so the screen can flag the field.
+  /// An empty field with picked options sends those options as one answer.
   Future<bool> sendMessage(String text) async {
-    final message = text.trim();
+    var message = text.trim();
+    if (message.isEmpty && _selectedOptions.isNotEmpty) {
+      message = joinScoutAnswer(_selectedOptions);
+    }
     if (message.isEmpty) return false;
-    if (_botTyping || _remainingRuns == 0) return true;
+    if (_botTyping || (_remainingRuns == 0 && !_showJobs)) return true;
+    _selectedOptions = const [];
     _messages.add(ChatMessage(text: message, fromUser: true, time: ''));
     await _requestStep(message);
     return true;
   }
 
-  Future<void> _requestStep(String message) async {
+  /// Adds or removes [value] from the picked options of a multi-select question.
+  void toggleOption(String value) {
+    if (_botTyping || value.isEmpty) return;
+    _selectedOptions = toggleScoutOption(_selectedOptions, value);
+    notifyListeners();
+  }
+
+  /// A single-select option was tapped: it is sent as the user's answer.
+  /// "Start Over" restarts the chat; "Confirm & Search" on the last run asks
+  /// for confirmation first.
+  Future<void> selectOption(String value) async {
+    if (value.isEmpty || _botTyping) return;
+    if (value == kScoutStartOverValue) {
+      await clear();
+      return;
+    }
+    var confirmed = false;
+    if (value == kScoutConfirmValue && _remainingRuns == 1) {
+      if (!await _confirmLast()) return;
+      confirmed = true;
+    }
+    _selectedOptions = const [];
+    _messages.add(ChatMessage(text: value, fromUser: true, time: ''));
+    await _requestStep(value, confirmed: confirmed);
+  }
+
+  Future<bool> _confirmLast() async {
+    final ask = confirmLastRun;
+    return ask == null || await ask();
+  }
+
+  Future<void> _requestStep(String message, {bool confirmed = false}) async {
     final epoch = _epoch;
     _botTyping = true;
     _error = null;
     notifyListeners();
+    var queued = false;
     try {
       final turn = await _service.chat(
         flag: 'step',
@@ -146,17 +211,24 @@ class ScoutStore extends ChangeNotifier {
       );
       if (epoch != _epoch) return;
       _isReady = turn.isComplete;
+      _filters = turn.filters;
+      _chatCompleted = turn.chatCompleted;
+      if (turn.searchId.isNotEmpty && _searchId.isEmpty) {
+        _searchId = turn.searchId;
+      }
+      queued = turn.isQueued;
       _messages.add(ChatMessage(text: turn.message, fromUser: false, time: ''));
     } on ApiException catch (e) {
       if (epoch != _epoch) return;
       _error = e.message;
-      _retryAction = () => _requestStep(message);
+      _retryAction = () => _requestStep(message, confirmed: confirmed);
     } finally {
       if (epoch == _epoch) {
         _botTyping = false;
         notifyListeners();
       }
     }
+    if (queued && epoch == _epoch) await runSearch(skipConfirm: confirmed);
   }
 
   /// Repeats whatever call last failed (start, a chat message or the search).
@@ -179,11 +251,13 @@ class ScoutStore extends ChangeNotifier {
   }
 
   /// Runs the search for the current chat session, cancelling any earlier one.
-  Future<void> runSearch() async {
+  Future<void> runSearch({bool skipConfirm = false}) async {
+    if (!skipConfirm && _remainingRuns == 1 && !await _confirmLast()) return;
     _token?.cancel();
     final token = _SearchToken();
     _token = token;
     _jobs = [];
+    _filters = ScoutFilterResults.none;
     _gettingJob = true;
     _showJobs = false;
     _searchTimedOut = false;
@@ -191,12 +265,10 @@ class ScoutStore extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final start = await _service.startSearch({
-        'isFromProfile': _useProfile,
-        'session_id': _sessionId,
-        'chatbot_type': _kSearchType,
-        'processor': _kSearchType,
-      });
+      final start = await _service.startSearch(
+        sessionId: _sessionId,
+        fromProfile: _useProfile,
+      );
       if (token.cancelled) return;
       final direct = start.jobs;
       if (direct != null) {
@@ -208,7 +280,7 @@ class ScoutStore extends ChangeNotifier {
     } on ApiException catch (e) {
       if (token.cancelled) return;
       _error = e.message;
-      _retryAction = runSearch;
+      _retryAction = () => runSearch(skipConfirm: true);
       _gettingJob = false;
       notifyListeners();
     }
@@ -216,6 +288,7 @@ class ScoutStore extends ChangeNotifier {
 
   void _finishDirect(List<ScoutJob> jobs) {
     _jobs = jobs;
+    _filters = ScoutFilterResults.none;
     _decrementRuns(onlyIf: jobs.isNotEmpty);
     _resultType = jobs.any((j) => j.resultType == resultTypeBest)
         ? resultTypeBest
@@ -234,19 +307,25 @@ class ScoutStore extends ChangeNotifier {
       switch (result.outcome) {
         case ScoutPollOutcome.restart:
           token.cancel();
-          await runSearch();
+          await runSearch(skipConfirm: true);
         case ScoutPollOutcome.pending:
+          if (result.jobs.isNotEmpty) {
+            // Show the jobs found so far while the search keeps running.
+            _jobs = result.jobs;
+            _showJobs = true;
+            notifyListeners();
+          }
           _schedulePoll(token, attempt);
         case ScoutPollOutcome.stopped:
           _gettingJob = false;
           notifyListeners();
         case ScoutPollOutcome.finished:
-          await _finishPolled(token, result.jobs);
+          await _finishPolled(token, result);
       }
     } on ApiException catch (e) {
       if (token.cancelled) return;
       _error = e.message;
-      _retryAction = runSearch;
+      _retryAction = () => runSearch(skipConfirm: true);
       _decrementRuns();
       _gettingJob = false;
       notifyListeners();
@@ -267,8 +346,15 @@ class ScoutStore extends ChangeNotifier {
     });
   }
 
-  Future<void> _finishPolled(_SearchToken token, List<ScoutJob> jobs) async {
-    _jobs = jobs;
+  Future<void> _finishPolled(_SearchToken token, ScoutPollResult result) async {
+    _jobs = result.jobs;
+    _filters = result.filters;
+    _jobRole = result.jobRole;
+    if (result.message.trim().isNotEmpty) {
+      _messages.add(
+        ChatMessage(text: result.message, fromUser: false, time: ''),
+      );
+    }
     _showJobs = true;
     _searchCompleted = true;
     _gettingJob = false;
@@ -304,6 +390,10 @@ class ScoutStore extends ChangeNotifier {
     _token = null;
     _messages.clear();
     _jobs = [];
+    _filters = ScoutFilterResults.none;
+    _chatCompleted = false;
+    _jobRole = '';
+    _selectedOptions = const [];
     _sessionId = '';
     _searchId = '';
     _isReady = false;
@@ -359,7 +449,9 @@ class ScoutStore extends ChangeNotifier {
   }
 
   void _replace(ScoutJob updated) {
-    _jobs = [for (final j in _jobs) j.id == updated.id ? updated : j];
+    ScoutJob swap(ScoutJob j) => j.id == updated.id ? updated : j;
+    _jobs = [for (final j in _jobs) swap(j)];
+    if (_filters.isActive) _filters = _filters.mapJobs(swap);
   }
 
   /// Records that the user opened the Agents tab (web: `copilot_page_visit_log`).

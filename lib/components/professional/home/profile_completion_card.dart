@@ -19,11 +19,15 @@ class ProfileCompletionCard extends StatelessWidget {
     required this.percent,
     required this.onCompleteProfile,
     required this.onExploreLearning,
+    this.onBuildResume,
   });
 
   final int percent;
   final VoidCallback onCompleteProfile;
   final VoidCallback onExploreLearning;
+
+  /// "Build My Resume" (Navi) under 60%; falls back to [onCompleteProfile].
+  final VoidCallback? onBuildResume;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +54,7 @@ class ProfileCompletionCard extends StatelessWidget {
                     Text(
                       isStrong
                           ? 'Your profile is looking strong'
-                          : 'Finish your profile',
+                          : 'Your profile is less than 60% complete',
                       style: AppText.titleSmall.copyWith(height: 1.35),
                     ),
                     const SizedBox(height: AppSpacing.xxs),
@@ -66,11 +70,28 @@ class ProfileCompletionCard extends StatelessWidget {
               ),
             ],
           ),
+          if (!isStrong) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              '2C Resume Builder helps you to finish your profile in a short chat and builds your resume',
+              style: AppText.bodyMedium.copyWith(fontSize: 12, height: 1.55),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           HomeButton(
-            label: isStrong ? 'Explore learning' : 'Complete profile',
-            onPressed: isStrong ? onExploreLearning : onCompleteProfile,
+            label: isStrong ? 'Explore learning' : 'Build My Resume',
+            onPressed: isStrong
+                ? onExploreLearning
+                : (onBuildResume ?? onCompleteProfile),
           ),
+          if (!isStrong)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: onCompleteProfile,
+                child: const Text('Complete profile'),
+              ),
+            ),
         ],
       ),
     );

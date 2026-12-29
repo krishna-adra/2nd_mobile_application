@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/common/session.dart';
+import '../../models/common/user_role.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/auth/auth_service.dart';
 import '../../utils/token_storage.dart';
@@ -11,8 +12,17 @@ import 'role_store.dart';
 /// "resend verification" token. Signing in also switches the app to the
 /// role the backend reports; signing out returns it to professional.
 class SessionStore extends ChangeNotifier {
-  SessionStore(this._auth, this._tokens, this._roles, {bool hasToken = false})
-    : _hasToken = hasToken; // ignore: prefer_initializing_formals
+  SessionStore(
+    this._auth,
+    this._tokens,
+    this._roles, {
+    bool hasToken = false,
+    this.onProfessionalSignOut,
+  }) : _hasToken = hasToken; // ignore: prefer_initializing_formals
+
+  /// Called with the professional's access token just before sign-out clears
+  /// it (SIL session end). Must not throw or block.
+  final void Function(String token)? onProfessionalSignOut;
 
   final AuthService _auth;
   final TokenStorage _tokens;
@@ -94,6 +104,11 @@ class SessionStore extends ChangeNotifier {
   );
 
   Future<void> logout() async {
+    final report = onProfessionalSignOut;
+    if (report != null && _roles.role == UserRole.professional) {
+      final token = await _tokens.readAccess();
+      if (token != null && token.isNotEmpty) report(token);
+    }
     await _tokens.clear();
     await _roles.reset();
     _session = null;
