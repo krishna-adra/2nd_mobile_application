@@ -13,6 +13,8 @@ Ids in paths are the web's `encryptData(...)`: the value is JSON-encoded, AES-25
 | `/employer/pool/<enc(professional_id)>` | Pool profile (employer) |
 | `/professional_shared_job?id=<s3 id>` (backend `public_url` of a job) | Job detail: the app reads `job_id` from the web's public `/api/s3_jobs?id=` |
 | `/shared_professional_profile?id=<s3 id>` (backend `public_url` of a pool profile) | Pool profile (employer): `professional_id` from `/api/s3_profile?id=` |
+| `/create_sub_user_password?email_id=<base64 email>` (sub-user invite) | Reset password screen for that email, no token. Public: opens signed out, without the sign-in redirect |
+| `/professional/community[?sso=&sig=]` | Community page (professional). With `sso` and `sig` the app calls `GET /sso?sso=&sig=&email_id=` and opens the returned `redirect_url` in the browser |
 | `secondcareers://<web path>` (e.g. `secondcareers://professional/jobs/all_jobs/<enc>`) | Same as the https link, fallback scheme |
 
 Not opened in the app: `/professional/learning/external_event?evt=` (no data without the listing) and any other path; those stay in the browser.
@@ -75,6 +77,8 @@ Web side: iOS verifies the app against `https://<host>/.well-known/apple-app-sit
         "components": [
           { "/": "/professional/jobs*" },
           { "/": "/professional/learning*" },
+          { "/": "/professional/community*" },
+          { "/": "/create_sub_user_password*" },
           { "/": "/employer/pool*" },
           { "/": "/professional_shared_job*" },
           { "/": "/shared_professional_profile*" }
