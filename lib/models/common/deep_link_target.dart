@@ -1,7 +1,19 @@
 import 'user_role.dart';
 
 /// What a web link points at, before it is turned into an app route.
-enum DeepLinkKind { job, event, poolProfile, sharedJob, sharedProfile }
+enum DeepLinkKind {
+  job,
+  event,
+  poolProfile,
+  sharedJob,
+  sharedProfile,
+
+  /// Sub-user invite: the value is the invited email (public, no sign-in).
+  subUserPassword,
+
+  /// Community page: the value is a [CommunitySso] (empty when no handshake).
+  community,
+}
 
 /// A parsed web link: its [kind] and the value it carries (an id or slug
 /// already decrypted, or the S3 object id of a public shared page).
@@ -22,6 +34,11 @@ class DeepLinkTarget {
     this.id,
   }) : externalUrl = null;
 
+  /// A route open to a signed-out user (the sub-user password page).
+  const DeepLinkTarget.publicRoute(String this.route, {this.arguments, this.id})
+    : externalUrl = null,
+      role = null;
+
   const DeepLinkTarget.external(String this.externalUrl)
     : route = null,
       arguments = null,
@@ -35,6 +52,9 @@ class DeepLinkTarget {
 
   /// Stable id of what the link opens, when [arguments] has no useful `toString`.
   final String? id;
+
+  /// True for a route that opens without a signed-in session.
+  bool get isPublic => route != null && role == null;
 
   /// Identity used to drop a repeated push of the same link.
   String get key =>

@@ -5,6 +5,7 @@ import 'package:second_careers/app/professional/jobs/job_detail_screen.dart';
 import 'package:second_careers/components/professional/jobs/job_detail_actions.dart';
 import 'package:second_careers/models/professional/job.dart';
 import 'package:second_careers/services/professional/jobs_service.dart';
+import 'package:second_careers/services/professional/resume_apply_service.dart';
 import 'package:second_careers/store/professional/job_detail_store.dart';
 import 'package:second_careers/store/professional/jobs_store.dart';
 
@@ -51,6 +52,7 @@ class _Harness {
         providers: [
           ChangeNotifierProvider<JobsStore>.value(value: lists),
           ChangeNotifierProvider<JobDetailStore>.value(value: detail),
+          Provider<ResumeApplyService>.value(value: ResumeApplyService(backend.api)),
         ],
         child: MaterialApp(home: JobDetailScreen(jobId: 7, source: source, seed: seed)),
       );

@@ -34,9 +34,6 @@ abstract final class HomeJobActions {
       userRole: summary?.userRole ?? '',
       remainingDays: summary?.remainingDays,
       jobsLeft: dashboard?.jobsLeft ?? 0,
-      isUnlimited:
-          (dashboard?.isUnlimitedJobs ?? false) ||
-          (summary?.isUnlimitedJobs ?? false),
     );
     if (gate == PostJobGate.allowed) {
       await Navigator.pushNamed(context, EmployerRoutes.postJob);

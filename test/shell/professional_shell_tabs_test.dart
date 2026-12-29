@@ -81,6 +81,8 @@ void main() {
     await openTab(tester, 'Agents');
     expect(find.text('2C Job Scout'), findsOneWidget);
     await openTab(tester, 'Me');
+    // The resume card has tabs now, so the list starts below the fold.
+    await tester.scrollUntilVisible(find.text('Your details'), 300);
     expect(find.text('Your details'), findsOneWidget);
     await openTab(tester, 'Agents');
     await openTab(tester, 'Me');
@@ -111,6 +113,8 @@ void main() {
     });
     await pumpShell(tester, overrides: {_profilePath: edge});
     await openTab(tester, 'Me');
+    // The resume card has tabs now, so the list starts below the fold.
+    await tester.scrollUntilVisible(find.text('Your details'), 300);
     expect(find.text('Your details'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -119,6 +123,8 @@ void main() {
     await pumpShell(tester, overrides: {_profilePath: '{"error_code":0,"message":"ok","data":[1,2]}'});
     await openTab(tester, 'Me');
     await tester.pump(const Duration(milliseconds: 400));
+    // The resume card has tabs now, so the list starts below the fold.
+    await tester.scrollUntilVisible(find.text('Your details'), 300);
     expect(find.text('Your details'), findsOneWidget);
   });
 

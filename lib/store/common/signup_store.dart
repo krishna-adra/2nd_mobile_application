@@ -73,6 +73,26 @@ class SignupStore extends ChangeNotifier {
     () => _auth.saveCareerStory({...story, 'email_id': email}, file: resume),
   );
 
+  /// Deletes a resume already saved on the server for this signup (web:
+  /// `handle_delete_your_career_story_resume`). A resume only picked on the
+  /// device is dropped locally and needs no call. Returns whether it worked.
+  Future<bool> deleteSavedResume(String file) async {
+    if (email.isEmpty || file.isEmpty) return false;
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _auth.deleteSignupResume(email: email, file: file);
+      return true;
+    } on ApiException catch (e) {
+      _error = e.message;
+      return false;
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> _step(String name, Future<void> Function() action) async {
     _busy = true;
     _error = null;

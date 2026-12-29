@@ -17,6 +17,8 @@ class QuickActions extends StatelessWidget {
     required this.onLearn,
     required this.onCommunity,
     required this.onAgents,
+    this.onJobScout,
+    this.onResumeBuilder,
   });
 
   final int openRoles;
@@ -24,6 +26,8 @@ class QuickActions extends StatelessWidget {
   final VoidCallback onLearn;
   final VoidCallback onCommunity;
   final VoidCallback onAgents;
+  final VoidCallback? onJobScout;
+  final VoidCallback? onResumeBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +81,11 @@ class QuickActions extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        AgentsRow(onTap: onAgents),
+        AgentsRow(
+          onTap: onAgents,
+          onJobScout: onJobScout,
+          onResumeBuilder: onResumeBuilder,
+        ),
       ],
     );
   }

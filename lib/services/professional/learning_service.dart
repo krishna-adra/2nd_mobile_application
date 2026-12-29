@@ -95,4 +95,35 @@ class LearningService {
       return;
     }
   }
+
+  /// `/update_partner_view_count`: counts a resource "Read more" view.
+  /// Failures are ignored, as on the web.
+  Future<void> countResourceView(int resourceId) async {
+    try {
+      await _api.post(
+        ApiEndpoints.updatePartnerViewCount,
+        body: {'partner_id': resourceId},
+      );
+    } on ApiException {
+      return;
+    }
+  }
+
+  /// `/sso`: exchanges the Discourse `sso` and `sig` for the community login
+  /// address, or null when the backend gave none (web: `get_discourse_url`).
+  Future<String?> fetchDiscourseUrl({
+    required String sso,
+    required String sig,
+    required String email,
+  }) async {
+    final res = await _api.get(
+      ApiEndpoints.discourseSso,
+      query: {'sso': sso, 'sig': sig, 'email_id': email},
+    );
+    final data = res.requireData();
+    final url = data is Map<String, dynamic>
+        ? data['redirect_url'] as String?
+        : null;
+    return (url == null || url.isEmpty) ? null : url;
+  }
 }

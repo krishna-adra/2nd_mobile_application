@@ -38,6 +38,27 @@ class EmployerPlanRules {
     );
   }
 
+  /// Base price in rupees when an employer on the Free plan buys Express
+  /// (web: `FREE_TO_EXPRESS_BASE_AMOUNT`).
+  static const num freeToExpressBase = 40000;
+
+  /// These rules with the Free to Express base price; dollar accounts cannot
+  /// hold the Free plan, so they keep their own price.
+  EmployerPlanRules forFreeUpgrade(EmployerCurrency currency) =>
+      currency == EmployerCurrency.inr
+      ? EmployerPlanRules(
+          baseAmount: freeToExpressBase,
+          assistedPrice: assistedPrice,
+          assistedMin: assistedMin,
+          assistedMax: assistedMax,
+          gstPercentage: gstPercentage,
+          isDurationEligible: isDurationEligible,
+          minYears: minYears,
+          maxYears: maxYears,
+          discountPercent: discountPercent,
+        )
+      : this;
+
   final num baseAmount;
   final num assistedPrice;
   final int assistedMin;

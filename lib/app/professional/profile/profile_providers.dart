@@ -6,8 +6,11 @@ import '../../../services/api/api_client.dart';
 import '../../../services/professional/home_service.dart';
 import '../../../services/professional/notifications_service.dart';
 import '../../../services/professional/profile_service.dart';
+import '../../../services/professional/resume_builder_service.dart';
+import '../../../services/professional/resume_tailor_service.dart';
 import '../../../store/professional/home_store.dart';
 import '../../../store/professional/notifications_store.dart';
+import '../../../store/professional/profile_resume_store.dart';
 import '../../../store/professional/profile_store.dart';
 import '../../../store/professional/tour_store.dart';
 import '../../../store/common/user_store.dart';
@@ -57,6 +60,11 @@ List<SingleChildWidget> profileProviders(ApiClient api) => [
       ProfileService(api),
       onChanged: () => context.read<UserStore>().refresh(bustPhoto: true),
     ),
+    reset: (store) => store.reset(),
+  ),
+  _forgetOnSignOut<ProfileResumeStore>(
+    create: (_) =>
+        ProfileResumeStore(ResumeBuilderService(api), ResumeTailorService(api)),
     reset: (store) => store.reset(),
   ),
 ];

@@ -3,7 +3,11 @@ final RegExp _blockedPayment = RegExp(
   'trialing|cancelled|canceled|incomplete|unpaid',
   caseSensitive: false,
 );
-final RegExp _paidPlan = RegExp('basic|premium|platinum', caseSensitive: false);
+final RegExp _paidPlan = RegExp(
+  'free|basic|premium|platinum',
+  caseSensitive: false,
+);
+final RegExp _freePlan = RegExp('free', caseSensitive: false);
 final RegExp _highPlan = RegExp('premium|platinum', caseSensitive: false);
 final RegExp _basicPlan = RegExp('basic', caseSensitive: false);
 final RegExp _recruiter = RegExp('recruiter', caseSensitive: false);
@@ -30,29 +34,28 @@ PostJobGate postJobGate({
   required String paymentStatus,
   required String userRole,
   required int jobsLeft,
-  required bool isUnlimited,
   int? remainingDays,
 }) {
   final days = remainingDays ?? 1;
   final blocked =
       _beta.hasMatch(pricingCategory) ||
       _blockedPayment.hasMatch(paymentStatus) ||
+      (_freePlan.hasMatch(pricingCategory) && (days <= 0 || jobsLeft <= 0)) ||
       (days <= 0 && _highPlan.hasMatch(pricingCategory));
   if (blocked || !_paidPlan.hasMatch(pricingCategory)) {
     return PostJobGate.upgrade;
   }
 
   final isRecruiter = _recruiter.hasMatch(userRole);
-  if ((days <= 0 || jobsLeft == 0) && isRecruiter && !isUnlimited) {
+  if ((days <= 0 || jobsLeft <= 0) && isRecruiter) {
     return PostJobGate.contactAdmin;
   }
-  if (days > 0 && jobsLeft == 0 && !isRecruiter && !isUnlimited) {
+  if (days > 0 && jobsLeft <= 0 && !isRecruiter) {
     return PostJobGate.noPostsLeft;
   }
   final canPost =
       (days > 0 && jobsLeft > 0) ||
-      (jobsLeft > 0 && _basicPlan.hasMatch(pricingCategory)) ||
-      isUnlimited;
+      (jobsLeft > 0 && _basicPlan.hasMatch(pricingCategory));
   return canPost ? PostJobGate.allowed : PostJobGate.upgrade;
 }
 

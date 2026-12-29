@@ -5,6 +5,8 @@ import '../../models/employer/employer_plan_status.dart';
 import '../../services/api/api_exception.dart';
 import '../../services/employer/employer_pricing_service.dart';
 
+const String _kFallbackError = 'Something went wrong. Please try again.';
+
 /// The employer's plan state (current plan, days left, country, free
 /// allowance) and the cancellation of the subscription.
 class EmployerPricingStore extends ChangeNotifier {
@@ -15,12 +17,16 @@ class EmployerPricingStore extends ChangeNotifier {
   EmployerPlanStatus? _status;
   bool _loading = false;
   bool _cancelling = false;
+  bool _subscribingFree = false;
   String? _error;
   int _request = 0;
 
   EmployerPlanStatus? get status => _status;
   bool get isLoading => _loading;
   bool get isCancelling => _cancelling;
+
+  /// True while the Free plan is being started (the button reads Processing).
+  bool get isSubscribingFree => _subscribingFree;
   String? get error => _error;
 
   Future<void> load({UserSummary? summary}) async {
@@ -51,6 +57,25 @@ class EmployerPricingStore extends ChangeNotifier {
         _loading = false;
         notifyListeners();
       }
+    }
+  }
+
+  /// Starts the Free plan (web `handle_free_plan_subscribe`); true when it
+  /// went through, else [error] holds the message.
+  Future<bool> subscribeFree() async {
+    if (_subscribingFree) return false;
+    _subscribingFree = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _service.createFreeSession();
+      return true;
+    } on ApiException catch (e) {
+      _error = e.message.isEmpty ? _kFallbackError : e.message;
+      return false;
+    } finally {
+      _subscribingFree = false;
+      notifyListeners();
     }
   }
 

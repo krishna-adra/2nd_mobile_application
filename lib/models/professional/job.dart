@@ -73,6 +73,9 @@ class Job {
     this.userResume = '',
     this.questions = const [],
     this.profilePercentage,
+    this.seniority = '',
+    this.functionalSpecification = '',
+    this.functionalSpecificationOthers = '',
   });
 
   factory Job.fromJson(Map<String, dynamic> json) {
@@ -138,6 +141,12 @@ class Job {
       requiredResume: _str(json, 'required_resume') == _yes,
       requiredCoverLetter: _str(json, 'required_cover_letter') == _yes,
       userResume: _str(json, 'user_resume'),
+      seniority: _str(json, 'seniority'),
+      functionalSpecification: _str(json, 'functional_specification'),
+      functionalSpecificationOthers: _str(
+        json,
+        'functional_specification_others',
+      ),
       questions: [
         for (final q
             in (json['questions'] as List? ?? const [])
@@ -201,6 +210,11 @@ class Job {
   final String currency;
   final String candidateExperience;
   final bool requiredResume;
+
+  /// External (scraped) jobs only; "nan" values from the feed are hidden.
+  final String seniority;
+  final String functionalSpecification;
+  final String functionalSpecificationOthers;
   final bool requiredCoverLetter;
   final String userResume;
   final List<JobQuestion> questions;
@@ -209,7 +223,9 @@ class Job {
   final int? profilePercentage;
 
   /// What `/admin_get_public_job_link` takes as `job_id` (web: `job_reference_id || id`).
-  Object get shareJobId => jobReferenceId.isEmpty ? id : (int.tryParse(jobReferenceId) ?? jobReferenceId);
+  Object get shareJobId => jobReferenceId.isEmpty
+      ? id
+      : (int.tryParse(jobReferenceId) ?? jobReferenceId);
 
   bool get isSponsored => pricingCategory.isNotEmpty;
   bool get isSaved => savedStatus == _saved;
@@ -297,6 +313,9 @@ class Job {
       userResume: userResume,
       questions: questions,
       profilePercentage: profilePercentage,
+      seniority: seniority,
+      functionalSpecification: functionalSpecification,
+      functionalSpecificationOthers: functionalSpecificationOthers,
     );
   }
 }

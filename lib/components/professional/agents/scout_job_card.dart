@@ -10,6 +10,7 @@ import '../../common/cards/surface_card.dart';
 import '../../common/chips/meta_pill.dart';
 import '../../common/nav/initials_avatar.dart';
 import 'match_ring.dart';
+import 'scout_job_badges.dart';
 
 const double _kTargetSize = 44;
 const double _kViewHeight = 44;
@@ -47,6 +48,7 @@ class ScoutJobCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ScoutJobBadges(job: job),
           Row(
             children: [
               if (percent != null)

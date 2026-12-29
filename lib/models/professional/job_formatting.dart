@@ -58,4 +58,28 @@ extension JobFormatting on Job {
     final match = _httpDate.firstMatch(appliedOn);
     return match == null ? '' : 'Applied ${match.group(1)} ${match.group(2)}';
   }
+
+  /// Extra "Title: bullets" blocks only external (non-sponsored) jobs carry:
+  /// seniority and functional specification. "nan" values come from the
+  /// scraped feed and are hidden (web: `JobNonSponsoredDetails`).
+  List<({String title, List<String> values})> get externalDetails {
+    bool usable(String v) => v.trim().isNotEmpty && v.trim() != 'nan';
+    if (isSponsored) return const [];
+    return [
+      if (usable(seniority)) (title: 'Seniority', values: [seniority.trim()]),
+      if (usable(functionalSpecification))
+        (
+          title: 'Functional Specification',
+          values: [
+            for (final v in functionalSpecification.split(','))
+              if (v.trim().isNotEmpty) v.trim(),
+          ],
+        ),
+      if (usable(functionalSpecificationOthers))
+        (
+          title: 'Functional Specification',
+          values: [functionalSpecificationOthers.trim()],
+        ),
+    ];
+  }
 }

@@ -11,14 +11,17 @@ import '../../../components/employer/applicants/applicants_list_header.dart';
 import '../../../components/employer/applicants/applicants_result_bar.dart';
 import '../../../components/employer/applicants/applicants_sheets.dart';
 import '../../../components/employer/applicants/applicants_skeleton.dart';
+import '../../../components/employer/free_plan/upgrade_locked_dialog.dart';
 import '../../../components/employer/nav/employer_top_bar.dart';
 import '../../../models/employer/applicant.dart';
 import '../../../models/employer/applicant_route_args.dart';
 import '../../../models/employer/applicant_status.dart';
+import '../../../models/employer/free_plan_mask.dart';
 import '../../../models/employer/status_action.dart';
 import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
+import '../../../store/common/user_store.dart';
 import '../../../store/employer/applicants_store.dart';
 import '../../../store/employer/employer_nav_store.dart';
 import '../../../utils/toast.dart';
@@ -39,8 +42,7 @@ class ApplicantsScreen extends StatefulWidget {
   State<ApplicantsScreen> createState() => _ApplicantsScreenState();
 }
 
-class _ApplicantsScreenState extends State<ApplicantsScreen>
-    with TabRevisit {
+class _ApplicantsScreenState extends State<ApplicantsScreen> with TabRevisit {
   final TextEditingController _search = TextEditingController();
   bool _hasBeenShown = false;
   bool _isFocusQueued = false;
@@ -300,22 +302,30 @@ class _ApplicantsScreenState extends State<ApplicantsScreen>
           feedback: feedback,
           action: StatusAction.reject,
         );
+    final isLocked = isFreePricingPlan(
+      context.watch<UserStore>().summary?.pricingCategory,
+    );
     return ApplicantCard(
-      applicant: applicant,
+      applicant: isLocked ? applicant.masked() : applicant,
+      isLocked: isLocked,
       busyAction: store.busyAction(applicant.professionalId),
       onOpen: () => _openApplicant(store, applicant),
-      onShortlist: () => ApplicantDecisions.toggleShortlist(
-        context,
-        current: applicant.status,
-        setStatus: setShortlist,
-      ),
-      onReject: () => ApplicantDecisions.toggleReject(
-        context,
-        current: applicant.status,
-        applicantName: applicant.fullName,
-        reasons: store.statics?.rejectReasons ?? const [],
-        setStatus: setReject,
-      ),
+      onShortlist: isLocked
+          ? () => UpgradeLockedDialog.show(context)
+          : () => ApplicantDecisions.toggleShortlist(
+              context,
+              current: applicant.status,
+              setStatus: setShortlist,
+            ),
+      onReject: isLocked
+          ? () => UpgradeLockedDialog.show(context)
+          : () => ApplicantDecisions.toggleReject(
+              context,
+              current: applicant.status,
+              applicantName: applicant.fullName,
+              reasons: store.statics?.rejectReasons ?? const [],
+              setStatus: setReject,
+            ),
     );
   }
 }

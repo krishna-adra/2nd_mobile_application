@@ -5,7 +5,6 @@ import '../../../models/employer/employer_pricing_plan.dart';
 import '../../../public/app_icons.dart';
 import '../../../stylesheet/app_colors.dart';
 import '../../../stylesheet/app_text.dart';
-import 'employer_offer_chip.dart';
 import 'employer_plan_feature_row.dart';
 
 const double _kCardRadius = 24;
@@ -13,15 +12,14 @@ const double _kBorderWidth = 2;
 const double _kGlowAlpha = 0.12;
 const double _kBandLetterSpacing = 1;
 
-/// The selected plan in full: optional orange band, name, price, the year end
-/// offer and the feature list. Outlined in orange while it carries a band.
+/// The selected plan in full: optional orange band, name, price and the
+/// feature list. Outlined in orange while it carries a band.
 class EmployerPlanCard extends StatelessWidget {
   const EmployerPlanCard({
     super.key,
     required this.plan,
     required this.currency,
     this.band = '',
-    this.offerLabel = '',
     this.isCurrent = false,
   });
 
@@ -30,9 +28,6 @@ class EmployerPlanCard extends StatelessWidget {
 
   /// Text of the orange band; empty for no band.
   final String band;
-
-  /// Text of the year end offer chip; empty for none.
-  final String offerLabel;
 
   /// Whether the band reports the running plan (shows a tick instead of a star).
   final bool isCurrent;
@@ -106,10 +101,6 @@ class EmployerPlanCard extends StatelessWidget {
                       plan.tagline,
                       style: AppText.bodySmall.copyWith(height: 1.4),
                     ),
-                  if (offerLabel.isNotEmpty) ...[
-                    const SizedBox(height: 16),
-                    EmployerOfferChip(label: offerLabel),
-                  ],
                   const SizedBox(height: 16),
                   const Divider(height: 1, color: AppColors.border),
                   for (final feature in plan.features)

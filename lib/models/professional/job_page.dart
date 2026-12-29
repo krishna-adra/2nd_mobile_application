@@ -37,7 +37,12 @@ class JobFilterOptions {
 
 /// One page of jobs plus the overall count the backend reports.
 class JobPage {
-  const JobPage({required this.jobs, required this.totalCount, this.options});
+  const JobPage({
+    required this.jobs,
+    required this.totalCount,
+    this.options,
+    this.searchId = '',
+  });
 
   /// Reads `{ job_details: [...], total_count }`, or a bare list of jobs (the
   /// web's saved list: `data` is the array). Applied and saved lists carry
@@ -63,10 +68,14 @@ class JobPage {
       jobs: jobs,
       totalCount: total,
       options: options.isEmpty ? null : options,
+      searchId: (map['search_id'] ?? '').toString(),
     );
   }
 
   final List<Job> jobs;
   final int totalCount;
   final JobFilterOptions? options;
+
+  /// Id of the search behind the list (SIL tracking); empty when none.
+  final String searchId;
 }

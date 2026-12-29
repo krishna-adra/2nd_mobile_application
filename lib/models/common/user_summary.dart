@@ -12,7 +12,6 @@ class UserSummary {
     this.profileImage = '',
     this.pricingCategory = '',
     this.paymentStatus = '',
-    this.isUnlimitedJobs = false,
     this.userRole = '',
     this.companyName = '',
     this.remainingDays,
@@ -34,7 +33,6 @@ class UserSummary {
       profileImage: (user['profile_image'] ?? '') as String,
       pricingCategory: (user['pricing_category'] ?? '') as String,
       paymentStatus: (user['payment_status'] ?? '') as String,
-      isUnlimitedJobs: user['is_unlimited_jobs'] == true,
       userRole: (user['user_role'] ?? '') as String,
       companyName: (user['company_name'] ?? '') as String,
       remainingDays: int.tryParse('${user['remaining_days'] ?? ''}'),
@@ -53,7 +51,6 @@ class UserSummary {
     profileImage: profileImage,
     pricingCategory: pricingCategory,
     paymentStatus: paymentStatus,
-    isUnlimitedJobs: isUnlimitedJobs,
     userRole: userRole,
     companyName: companyName,
     remainingDays: remainingDays,
@@ -69,7 +66,6 @@ class UserSummary {
   final String profileImage;
   final String pricingCategory;
   final String paymentStatus;
-  final bool isUnlimitedJobs;
 
   /// Backend role, e.g. `employer`, `recruiter` or `employer_sub_admin`.
   final String userRole;

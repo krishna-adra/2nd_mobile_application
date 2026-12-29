@@ -136,8 +136,34 @@ class ProfileStore extends ChangeNotifier {
     busyKey: ProfileBusyKeys.social(id),
   );
 
-  Future<String?> uploadResume(PickedDocument file) =>
-      _write(() => _service.uploadResume(file));
+  Future<String?> uploadResume(PickedDocument file) => _tracked(
+    ProfileBusyKeys.resumeUpload,
+    () => _write(() => _service.uploadResume(file)),
+  );
+
+  Future<String?> uploadVideo(PickedDocument file) => _tracked(
+    ProfileBusyKeys.videoUpload,
+    () => _write(() => _service.uploadVideo(file)),
+  );
+
+  Future<String?> deleteVideo() =>
+      _write(_service.deleteVideo, busyKey: ProfileBusyKeys.video);
+
+  /// Marks [key] busy while [action] runs, so a card can show its own
+  /// "please wait" text (resume parsing, video upload).
+  Future<String?> _tracked(
+    String key,
+    Future<String?> Function() action,
+  ) async {
+    _busyKeys.add(key);
+    notifyListeners();
+    try {
+      return await action();
+    } finally {
+      _busyKeys.remove(key);
+      notifyListeners();
+    }
+  }
 
   Future<String?> deleteResume() =>
       _write(_service.deleteResume, busyKey: ProfileBusyKeys.resume);
@@ -194,4 +220,7 @@ abstract final class ProfileBusyKeys {
   static String social(int id) => 'social:$id';
   static const String resume = 'resume';
   static const String photo = 'photo';
+  static const String video = 'video';
+  static const String resumeUpload = 'resume_upload';
+  static const String videoUpload = 'video_upload';
 }

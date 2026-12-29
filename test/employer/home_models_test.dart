@@ -44,11 +44,6 @@ void main() {
       expect(dashboard.remainingPostsLabel, '3/5');
     });
 
-    test('an unlimited plan reads "Unlimited"', () {
-      final dashboard = HomeDashboard.fromJson({...data, 'is_unlimited_jobs': true}, status: HomeJobStatus.opened);
-      expect(dashboard.remainingPostsLabel, 'Unlimited');
-    });
-
     test('survives a missing payload', () {
       final dashboard = HomeDashboard.fromJson(null, status: HomeJobStatus.paused);
       expect(dashboard.jobs, isEmpty);

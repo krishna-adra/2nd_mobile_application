@@ -1,5 +1,9 @@
 const String _kSourceSecondCareers = '2nd Careers Job';
 const String _kSavedStatus = 'saved';
+const String _kSourceRecruiter = 'Via recruiter';
+const String matchTagBest = 'Best match';
+const String matchTagGood = 'Good match';
+const String matchTagClose = 'Close match';
 const String thumbUpValue = 'up';
 const String thumbDownValue = 'down';
 const String resultTypeBest = 'best';
@@ -23,6 +27,8 @@ class ScoutJob {
     this.matchPercent,
     this.thumb = '',
     this.thumbReasons = const [],
+    this.matchTag = '',
+    this.similarReason = '',
     this.raw = const {},
   });
 
@@ -45,6 +51,8 @@ class ScoutJob {
       thumbReasons: feedback is Map
           ? List<String>.from((feedback['reasons'] as List?) ?? const [])
           : const [],
+      matchTag: (json['match_tag'] ?? '').toString().trim(),
+      similarReason: (json['similar_reason'] ?? '').toString().trim(),
       raw: json,
     );
   }
@@ -74,10 +82,25 @@ class ScoutJob {
   final String thumb;
   final List<String> thumbReasons;
 
+  /// Job Scout v2 tag: "Best match", "Good match", "Close match" or empty.
+  final String matchTag;
+
+  /// Why a job that is not a best match was still listed.
+  final String similarReason;
+
   /// The job exactly as the backend sent it; the Excel export writes every field.
   final Map<String, dynamic> raw;
 
   bool get isSecondCareers => source == _kSourceSecondCareers;
+  bool get isViaRecruiter => source == _kSourceRecruiter;
+  bool get isCloseMatch => matchTag == matchTagClose;
+
+  /// Only "Best match" shows its own badge; every other job shows
+  /// [similarReason] when there is one (web: `career_copilots_jobs` card).
+  String get matchBadge => matchTag == matchTagBest ? matchTag : '';
+
+  /// The "not an exact match" badge text, empty for best matches.
+  String get reasonBadge => matchTag != matchTagBest ? similarReason : '';
 
   /// "Company · Location" line under the title.
   String get subtitle =>
@@ -102,6 +125,8 @@ class ScoutJob {
     matchPercent: matchPercent,
     thumb: thumb ?? this.thumb,
     thumbReasons: thumbReasons ?? this.thumbReasons,
+    matchTag: matchTag,
+    similarReason: similarReason,
     raw: raw,
   );
 

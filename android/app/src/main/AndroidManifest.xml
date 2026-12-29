@@ -42,6 +42,8 @@
                 <data android:scheme="https" android:host="${deepLinkHost}"/>
                 <data android:pathPrefix="/professional/jobs"/>
                 <data android:pathPrefix="/professional/learning"/>
+                <data android:pathPrefix="/professional/community"/>
+                <data android:pathPrefix="/create_sub_user_password"/>
                 <data android:pathPrefix="/employer/pool"/>
                 <data android:pathPrefix="/professional_shared_job"/>
                 <data android:pathPrefix="/shared_professional_profile"/>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../components/auth/location_mismatch_dialog.dart';
 import '../../components/common/buttons/accent_button.dart';
 import '../../components/common/fields/app_text_field.dart';
 import '../../components/common/fields/location_field.dart';
@@ -13,6 +14,7 @@ import '../../models/common/place_pick.dart';
 import '../../store/common/signup_store.dart';
 import '../../stylesheet/app_spacing.dart';
 import '../../utils/toast.dart';
+import '../../validate/common/phone_location.dart';
 import '../../validate/common/validators.dart';
 import '../common/app_routes.dart';
 import '../../utils/input_formatters.dart';
@@ -81,6 +83,17 @@ class _SignupAboutScreenState extends State<SignupAboutScreen> {
     );
     setState(() => _errors = errors);
     if (errors.isNotEmpty) return;
+
+    // Web: confirm when the phone's country differs from the chosen city's.
+    final codes = await loadDialCodes();
+    if (!mounted) return;
+    final mismatch = phoneLocationMismatch(
+      country: payload['country'] as String,
+      countryCode: payload['country_code'] as String,
+      codes: codes,
+    );
+    if (mismatch && !await LocationMismatchDialog.show(context)) return;
+    if (!mounted) return;
 
     final store = context.read<SignupStore>();
     final ok = await store.submitAboutYou(payload);

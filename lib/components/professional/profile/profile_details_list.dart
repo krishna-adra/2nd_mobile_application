@@ -31,18 +31,17 @@ typedef _Row = ({
   bool isEmpty,
 });
 
-/// The "Your details" card: one row per profile section. Rows without a route
-/// (video intro) call [onUnavailable] because their upload needs a package the
-/// app does not ship yet.
+/// The "Your details" card: one row per profile section. The row without a
+/// route (video intro) calls [onVideo].
 class ProfileDetailsList extends StatelessWidget {
   const ProfileDetailsList({
     super.key,
     required this.profile,
-    required this.onUnavailable,
+    required this.onVideo,
   });
 
   final ProfileData profile;
-  final VoidCallback onUnavailable;
+  final VoidCallback onVideo;
 
   List<_Row> _rows() {
     final p = profile;
@@ -196,7 +195,7 @@ class ProfileDetailsList extends StatelessWidget {
                   rows[i].isEmpty &&
                   rows[i].route != ProfileRoutes.personalDetails,
               onTap: rows[i].route == null
-                  ? onUnavailable
+                  ? onVideo
                   : () => Navigator.pushNamed(context, rows[i].route!),
             ),
           ],

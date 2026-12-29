@@ -5,6 +5,7 @@ import '../../../stylesheet/app_spacing.dart';
 import '../../../stylesheet/app_text.dart';
 import '../../../models/professional/job_formatting.dart';
 import '../../common/chips/meta_pill.dart';
+import 'job_applied_resume.dart';
 import 'job_company_card.dart';
 import 'job_description_card.dart';
 import 'job_facts_card.dart';
@@ -20,11 +21,15 @@ class JobDetailBody extends StatelessWidget {
     required this.job,
     this.hint,
     this.isRecommendedSource = false,
+    this.appliedResume = '',
   });
 
   final Job job;
   final String? hint;
   final bool isRecommendedSource;
+
+  /// Applied tab: file name of the resume the application was made with.
+  final String appliedResume;
 
   Widget _textSection(String title, String text) => JobSectionCard(
     title: title,
@@ -55,6 +60,18 @@ class JobDetailBody extends StatelessWidget {
       if (job.description.isNotEmpty) JobDescriptionCard(html: job.description),
       JobInfoGrid(job: job),
       JobFactsCard(job: job),
+      for (final block in job.externalDetails)
+        JobSectionCard(
+          title: block.title,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final v in block.values)
+                Text('• $v', style: AppText.bodyMedium.copyWith(height: 1.55)),
+            ],
+          ),
+        ),
+      if (appliedResume.isNotEmpty) JobAppliedResume(resumeName: appliedResume),
       if (skills.isNotEmpty)
         JobSectionCard(
           title: 'Skills and competencies',

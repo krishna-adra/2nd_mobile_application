@@ -86,6 +86,18 @@ class ProfileService {
     ensureSuccess(await _api.get(ApiEndpoints.deleteUserResume), _kSaveFailed);
   }
 
+  /// Uploads the intro video, an MP4 (web `handle_update_user_video`).
+  Future<void> uploadVideo(PickedDocument file) async {
+    final res = await _api.postForm(
+      ApiEndpoints.professionalVideoUpload,
+      files: [await multipartFromPicked('intro_video', file)],
+    );
+    ensureSuccess(res, _kSaveFailed);
+  }
+
+  Future<void> deleteVideo() =>
+      _write(ApiEndpoints.deleteProfessionalIntroVideo, const {});
+
   Future<void> uploadPhoto(PickedDocument file) async {
     final res = await _api.postForm(
       ApiEndpoints.uploadUserProfilePic,

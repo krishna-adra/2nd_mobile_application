@@ -18,10 +18,13 @@ abstract final class AppConfig {
     try {
       await dotenv.load(fileName: fileName, isOptional: true);
     } on Object catch (error) {
-      if (kDebugMode) debugPrint('AppConfig: could not read $fileName ($error)');
+      if (kDebugMode)
+        debugPrint('AppConfig: could not read $fileName ($error)');
     }
     if (kDebugMode && !_hasDotenv) {
-      debugPrint('AppConfig: $fileName is missing or empty; using --dart-define values and defaults. Create a .env file in the project root.');
+      debugPrint(
+        'AppConfig: $fileName is missing or empty; using --dart-define values and defaults. Create a .env file in the project root.',
+      );
     }
   }
 
@@ -46,6 +49,13 @@ abstract final class AppConfig {
     'API_BASE_URL',
     define: const String.fromEnvironment('API_BASE_URL'),
     fallback: 'https://devapi.2ndcareers.com',
+  );
+
+  /// The Flue agent worker that runs the Resume Builder chat (web: `NEXT_PUBLIC_URL_FLUE_AGENT_URL`).
+  static String get flueAgentUrl => _read(
+    'FLUE_AGENT_URL',
+    define: const String.fromEnvironment('FLUE_AGENT_URL'),
+    fallback: 'https://2ndcareers-agents.engineering-b26.workers.dev',
   );
   static String get cdnBaseUrl => _read(
     'CDN_BASE_URL',
@@ -76,20 +86,28 @@ abstract final class AppConfig {
   );
 
   /// Google Places key for location autocomplete; empty means plain text input.
-  static String get googlePlacesKey =>
-      _read('GOOGLE_PLACES_KEY', define: const String.fromEnvironment('GOOGLE_PLACES_KEY'));
+  static String get googlePlacesKey => _read(
+    'GOOGLE_PLACES_KEY',
+    define: const String.fromEnvironment('GOOGLE_PLACES_KEY'),
+  );
 
   /// Optional key restricted to the Android package + SHA-1; preferred over [googlePlacesKey] when set.
-  static String get googlePlacesAndroidKey =>
-      _read('GOOGLE_PLACES_ANDROID_KEY', define: const String.fromEnvironment('GOOGLE_PLACES_ANDROID_KEY'));
+  static String get googlePlacesAndroidKey => _read(
+    'GOOGLE_PLACES_ANDROID_KEY',
+    define: const String.fromEnvironment('GOOGLE_PLACES_ANDROID_KEY'),
+  );
 
   /// SHA-1 (hex, no colons) of the signing key the Android key is restricted to; sent as `X-Android-Cert`.
-  static String get googlePlacesAndroidCert =>
-      _read('GOOGLE_PLACES_ANDROID_CERT', define: const String.fromEnvironment('GOOGLE_PLACES_ANDROID_CERT'));
+  static String get googlePlacesAndroidCert => _read(
+    'GOOGLE_PLACES_ANDROID_CERT',
+    define: const String.fromEnvironment('GOOGLE_PLACES_ANDROID_CERT'),
+  );
 
   /// Web origin sent as `Referer` with the web key (it is HTTP-referrer restricted); empty sends none.
-  static String get placesReferer =>
-      _read('PLACES_REFERER', define: const String.fromEnvironment('PLACES_REFERER'));
+  static String get placesReferer => _read(
+    'PLACES_REFERER',
+    define: const String.fromEnvironment('PLACES_REFERER'),
+  );
 
   /// The web app's address; the payment WebView uses it as the base of the Razorpay page.
   static String get siteUrl => _read(
@@ -99,8 +117,10 @@ abstract final class AppConfig {
   );
 
   /// Razorpay public key id (the web's NEXT_PUBLIC_URL_RAZORPAY_KEY_ID); empty disables in-app Razorpay checkout.
-  static String get razorpayKeyId =>
-      _read('RAZORPAY_KEY_ID', define: const String.fromEnvironment('RAZORPAY_KEY_ID'));
+  static String get razorpayKeyId => _read(
+    'RAZORPAY_KEY_ID',
+    define: const String.fromEnvironment('RAZORPAY_KEY_ID'),
+  );
 
   /// The web app's public origin (NEXT_PUBLIC_URL_SHARE_BASEURL): the host of every shared link. The Android manifest's `DEEP_LINK_HOST` is derived from the same value (android/app/build.gradle.kts).
   static String get shareBaseUrl => _read(
@@ -110,16 +130,21 @@ abstract final class AppConfig {
   );
 
   /// The web's NEXT_PUBLIC_URL_CRYPTO_SECRET_KEY, used to read ids in shared links. Empty disables id decoding.
-  static String get cryptoSecretKey =>
-      _read('CRYPTO_SECRET_KEY', define: const String.fromEnvironment('CRYPTO_SECRET_KEY'));
+  static String get cryptoSecretKey => _read(
+    'CRYPTO_SECRET_KEY',
+    define: const String.fromEnvironment('CRYPTO_SECRET_KEY'),
+  );
 
   /// JSON list of employer user ids allowed to write the about-company text (web: `NEXT_PUBLIC_URL_EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS`).
   static String get aboutCompanyAllowedUsers => _read(
     'EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS',
-    define: const String.fromEnvironment('EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS'),
+    define: const String.fromEnvironment(
+      'EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS',
+    ),
   );
 
   /// Custom-scheme fallback for links (`secondcareers://professional/jobs/...`).
   static const String deepLinkScheme = 'secondcareers';
-  static bool get useMock => _readBool('USE_MOCK', define: const bool.fromEnvironment('USE_MOCK'));
+  static bool get useMock =>
+      _readBool('USE_MOCK', define: const bool.fromEnvironment('USE_MOCK'));
 }

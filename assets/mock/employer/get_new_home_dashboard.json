@@ -7,7 +7,6 @@
     "assisted_jobs_left": 1,
     "total_jobs": 5,
     "jobs_left": 3,
-    "is_unlimited_jobs": true,
     "job_list": [
       {
         "job_id": 101,

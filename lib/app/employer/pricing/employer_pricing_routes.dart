@@ -4,6 +4,7 @@ import '../../../models/employer/payment_args.dart';
 import '../employer_routes.dart';
 import 'employer_checkout_screen.dart';
 import 'employer_pricing_screen.dart';
+import 'free_plan_success_screen.dart';
 import 'payment_failure_screen.dart';
 import 'payment_success_screen.dart';
 import 'payment_webview_screen.dart';
@@ -17,9 +18,21 @@ Widget? buildEmployerPricingRoute(RouteSettings settings) =>
       EmployerRoutes.checkout => EmployerCheckoutScreen(
         plan: settings.arguments as String? ?? '',
       ),
-      EmployerRoutes.paymentWebView => _withArgs<PaymentWebArgs>(settings, (args) => PaymentWebViewScreen(args: args)),
-      EmployerRoutes.paymentSuccess => _withArgs<PaymentResultArgs>(settings, (args) => PaymentSuccessScreen(args: args)),
-      EmployerRoutes.paymentFailure => _withArgs<PaymentResultArgs>(settings, (args) => PaymentFailureScreen(args: args)),
+      EmployerRoutes.paymentWebView => _withArgs<PaymentWebArgs>(
+        settings,
+        (args) => PaymentWebViewScreen(args: args),
+      ),
+      EmployerRoutes.paymentSuccess => _withArgs<PaymentResultArgs>(
+        settings,
+        (args) => PaymentSuccessScreen(args: args),
+      ),
+      EmployerRoutes.paymentFailure => _withArgs<PaymentResultArgs>(
+        settings,
+        (args) => PaymentFailureScreen(args: args),
+      ),
+      EmployerRoutes.freePlanSuccess => FreePlanSuccessScreen(
+        email: settings.arguments as String? ?? '',
+      ),
       _ => null,
     };
 

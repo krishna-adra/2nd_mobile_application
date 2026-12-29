@@ -1,7 +1,7 @@
 name: Pipeline
 
 # One workflow, jobs chosen by trigger:
-#   pull request / push to main  -> checks + Android debug build
+#   pull request / push to main  -> checks + Android debug build (main also gets a version tag)
 #   tag v*                       -> checks + signed AAB -> Google Play (internal)
 #   manual (Run workflow)        -> checks, plus optional Android release / iOS compile check
 on:
@@ -60,6 +60,41 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
 
+  # Every green push to main gets the next version tag (vMAJOR.MINOR.PATCH): the pubspec version
+  # when it is newer than the latest tag, otherwise the latest tag with the patch number + 1.
+  # A tag pushed by GITHUB_TOKEN does not start the release job. To ship it to Google Play, run
+  # Pipeline manually on that tag with release_android ticked, or push a tag yourself.
+  tag-version:
+    name: Tag version
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create next version tag
+        run: |
+          set -euo pipefail
+          if [ -n "$(git tag --points-at HEAD)" ]; then
+            echo "HEAD already tagged: $(git tag --points-at HEAD | tr '\n' ' ')"; exit 0
+          fi
+          pub=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          latest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n1)
+          if [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$pub" | sort -V | tail -n1)" = "$pub" ] && [ "$pub" != "$latest" ]; then
+            next="$pub"
+          else
+            next="${latest%.*}.$(( ${latest##*.} + 1 ))"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$next" -m "Release v$next"
+          git push origin "v$next"
+          echo "Tagged v$next" >> "$GITHUB_STEP_SUMMARY"
+
   android-debug-build:
     name: Android debug build
     needs: checks
@@ -88,7 +123,7 @@ jobs:
     if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.release_android)
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment: staging
+    environment: main
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -101,24 +136,65 @@ jobs:
           channel: stable
           cache: true
 
+      # One GitHub secret per key, named exactly like the key in .env, so the Secrets page
+      # shows what is configured. Empty/unset keys are skipped (the app falls back to defaults).
+      # To add a config key: add the secret, add its name to this env block and to APP_KEYS.
       - name: Write config and signing files from secrets
         env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
-          DART_DEFINES_JSON: ${{ secrets.DART_DEFINES_JSON }}
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          USE_MOCK: ${{ secrets.USE_MOCK }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          CDN_BASE_URL: ${{ secrets.CDN_BASE_URL }}
+          DISCOURSE_URL: ${{ secrets.DISCOURSE_URL }}
+          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+          TERMS_URL: ${{ secrets.TERMS_URL }}
+          PRIVACY_URL: ${{ secrets.PRIVACY_URL }}
+          SITE_URL: ${{ secrets.SITE_URL }}
+          SHARE_BASE_URL: ${{ secrets.SHARE_BASE_URL }}
+          PLACES_REFERER: ${{ secrets.PLACES_REFERER }}
+          GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          GOOGLE_PLACES_ANDROID_KEY: ${{ secrets.GOOGLE_PLACES_ANDROID_KEY }}
+          GOOGLE_PLACES_ANDROID_CERT: ${{ secrets.GOOGLE_PLACES_ANDROID_CERT }}
+          RAZORPAY_KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          CRYPTO_SECRET_KEY: ${{ secrets.CRYPTO_SECRET_KEY }}
+          EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS: ${{ secrets.EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          printf '%s' "$ENV_FILE" > .env
-          printf '%s' "$DART_DEFINES_JSON" > dart_defines.json
-          echo "$KEYSTORE_B64" | base64 -d > android/app/upload.jks
+          set -euo pipefail
+          APP_KEYS="USE_MOCK API_BASE_URL CDN_BASE_URL DISCOURSE_URL SUPPORT_EMAIL TERMS_URL PRIVACY_URL SITE_URL SHARE_BASE_URL PLACES_REFERER GOOGLE_PLACES_KEY GOOGLE_PLACES_ANDROID_KEY GOOGLE_PLACES_ANDROID_CERT RAZORPAY_KEY_ID CRYPTO_SECRET_KEY EMPLOYER_ABOUT_COMPANY_ALLOWED_USERS"
+          : > .env
+          for k in $APP_KEYS; do
+            v="${!k:-}"
+            if [ -n "$v" ]; then printf '%s=%s\n' "$k" "$v" >> .env; fi
+          done
+          for k in API_BASE_URL ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!k:-}" ] || { echo "Missing required secret $k"; exit 1; }
+          done
+
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
           {
             echo "storeFile=app/upload.jks"
-            echo "storePassword=$KEYSTORE_PASSWORD"
-            echo "keyAlias=$KEY_ALIAS"
-            echo "keyPassword=$KEY_PASSWORD"
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
           } > android/key.properties
+
+          # --dart-define values come from the same .env
+          python3 - <<'PY'
+          import json
+          d = {}
+          for line in open('.env'):
+              line = line.strip()
+              if not line or line.startswith('#') or '=' not in line:
+                  continue
+              k, v = line.split('=', 1)
+              v = v.strip().strip('"').strip("'")
+              if v:
+                  d[k.strip()] = v
+          json.dump(d, open('dart_defines.json', 'w'))
+          PY
 
       - run: flutter pub get
 

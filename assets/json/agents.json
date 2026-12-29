@@ -11,8 +11,8 @@
       "image": "agent_two",
       "heading": "2C Resume Builder",
       "desc": "Chat with Navi to build a profile that opens doors to the roles you deserve.",
-      "btn_name": "Notify me",
-      "live": false
+      "btn_name": "Get started",
+      "live": true
     }
   ],
   "thumbs_down_reasons": ["Not my field", "Wrong location", "Already applied", "Expired listing"]

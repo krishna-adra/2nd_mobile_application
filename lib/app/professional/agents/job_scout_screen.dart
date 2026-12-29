@@ -12,8 +12,6 @@ import '../../../stylesheet/app_colors.dart';
 import '../../../store/professional/scout_store.dart';
 import 'agents_routes.dart';
 
-const int _kLastRun = 1;
-
 enum _MenuAction { pastSearches, savedJobs, clear }
 
 /// 2C Job Scout: a Chat tab to describe the role and a Jobs tab with matches.
@@ -27,11 +25,14 @@ class JobScoutScreen extends StatefulWidget {
 class _JobScoutScreenState extends State<JobScoutScreen> {
   bool _showJobs = false;
   late final ScoutStore _store;
+  bool _wasSearching = false;
 
   @override
   void initState() {
     super.initState();
     _store = context.read<ScoutStore>();
+    _store.confirmLastRun = _confirmLastRun;
+    _store.addListener(_followSearch);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<ScoutStore>().start();
     });
@@ -40,29 +41,42 @@ class _JobScoutScreenState extends State<JobScoutScreen> {
   @override
   void dispose() {
     // Leaving Job Scout ends the conversation (web: the page unmounts).
+    _store.removeListener(_followSearch);
+    _store.confirmLastRun = null;
     _store.reset(notify: false);
     super.dispose();
+  }
+
+  /// Opens the Jobs tab whenever a search starts, including one Navi starts
+  /// itself after "Confirm & Search".
+  void _followSearch() {
+    final searching = _store.isSearching;
+    if (searching && !_wasSearching && mounted && !_showJobs) {
+      setState(() => _showJobs = true);
+    }
+    _wasSearching = searching;
+  }
+
+  /// "One Run Remaining" confirmation (web: `career_copilot_last_run_confirmation`).
+  Future<bool> _confirmLastRun() {
+    if (!mounted) return Future.value(false);
+    return ScoutConfirmSheet.show(
+      context,
+      sheet: const ScoutConfirmSheet(
+        icon: AppIcons.hourglass,
+        iconColor: AppColors.warning,
+        iconBackground: AppColors.warningTint,
+        title: 'One Run Remaining',
+        message: 'This is your last run for today. Are you sure you want to proceed?',
+        confirmLabel: 'Confirm',
+        confirmColor: AppColors.action,
+      ),
+    );
   }
 
   Future<void> _handleRunSearch() async {
     final store = context.read<ScoutStore>();
     if (store.isSearching) return;
-    if (store.remainingRuns == _kLastRun) {
-      final confirmed = await ScoutConfirmSheet.show(
-        context,
-        sheet: const ScoutConfirmSheet(
-          icon: AppIcons.hourglass,
-          iconColor: AppColors.warning,
-          iconBackground: AppColors.warningTint,
-          title: 'This is your last run today',
-          message: 'Runs reset at midnight. Make it count.',
-          confirmLabel: 'Run search',
-          confirmColor: AppColors.action,
-        ),
-      );
-      if (!confirmed || !mounted) return;
-    }
-    setState(() => _showJobs = true);
     await store.runSearch();
   }
 

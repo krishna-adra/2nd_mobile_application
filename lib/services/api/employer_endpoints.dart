@@ -86,6 +86,9 @@ abstract final class EmployerEndpoints {
   static const checkoutStatus = ApiEndpoints.getCheckoutStatus;
   static const createCheckoutSession = ApiEndpoints.createCheckoutSession;
 
+  /// GET; starts the Free plan (India only).
+  static const createFreeSession = '/create_free_session';
+
   /// GET; billing details of the signed-in employer.
   static const checkoutUser = '/get_checkout_user';
 

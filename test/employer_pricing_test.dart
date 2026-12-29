@@ -76,7 +76,9 @@ void main() {
   group('EmployerPricingJson', () {
     test('lists the plans in the web order with currency specific prices', () {
       final data = _pricing();
-      expect(data.planTitles, _titles);
+      expect(data.planTitles, ['Free', ..._titles]);
+      expect(data.visibleFor(EmployerCurrency.inr).planTitles, ['Free', ..._titles]);
+      expect(data.visibleFor(EmployerCurrency.usd).planTitles, _titles);
       final platinum = data.planFor('platinum', EmployerCurrency.inr)!;
       expect(platinum.priceFor(EmployerCurrency.inr), '₹1,50,000');
       expect(platinum.unitFor(EmployerCurrency.inr), '* / year');

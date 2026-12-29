@@ -196,7 +196,7 @@ class _HomeJobListState extends State<HomeJobList> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: HomeAllowanceCard(
-                              icon: AppIcons.allInclusive,
+                              icon: AppIcons.jobsOutline,
                               label: 'Remaining posts',
                               value: dashboard.remainingPostsLabel,
                             ),

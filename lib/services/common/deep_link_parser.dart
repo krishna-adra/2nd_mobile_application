@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import '../../app/employer/employer_routes.dart';
 import '../../app/professional/jobs/jobs_routes.dart';
 import '../../app/professional/learn/learn_routes.dart';
 import '../../models/common/deep_link_target.dart';
 import '../../models/common/user_role.dart';
+import '../../app/common/app_routes.dart';
+import '../../models/professional/community_sso.dart';
 import '../../models/professional/learning_listing.dart';
 import '../../models/professional/listing_pricing.dart';
 import '../../utils/url_crypto.dart';
@@ -17,6 +21,7 @@ const Set<String> _kWebSchemes = {'http', 'https'};
 const String _kExternalEvent = 'external_event';
 const String _kSharedJobPath = 'professional_shared_job';
 const String _kSharedProfilePath = 'shared_professional_profile';
+const String _kSubUserPath = 'create_sub_user_password';
 final RegExp _kSharedId = RegExp(r'^[A-Za-z0-9_\-]{1,128}$');
 
 /// Turns a web link into a [DeepLinkIntent] and an intent into an app route.
@@ -58,16 +63,27 @@ class DeepLinkParser {
   /// these must not be re-opened in the browser, which would come back here.
   bool isClaimed(List<String> s) {
     if (s.isEmpty) return false;
-    if (s[0] == _kSharedJobPath || s[0] == _kSharedProfilePath) return true;
+    if (s[0] == _kSharedJobPath ||
+        s[0] == _kSharedProfilePath ||
+        s[0] == _kSubUserPath) {
+      return true;
+    }
     if (s.length < 2) return false;
-    return (s[0] == 'professional' && (s[1] == 'jobs' || s[1] == 'learning')) || (s[0] == 'employer' && s[1] == 'pool');
+    return (s[0] == 'professional' &&
+            (s[1] == 'jobs' || s[1] == 'learning' || s[1] == 'community')) ||
+        (s[0] == 'employer' && s[1] == 'pool');
   }
 
   /// The https address of [uri] on the web app (a custom-scheme link maps onto it).
   String webUrl(Uri uri) {
     if (_kWebSchemes.contains(uri.scheme.toLowerCase())) return uri.toString();
     final segments = segmentsOf(uri) ?? const <String>[];
-    return Uri(scheme: 'https', host: shareHost, pathSegments: segments, queryParameters: uri.hasQuery ? uri.queryParameters : null).toString();
+    return Uri(
+      scheme: 'https',
+      host: shareHost,
+      pathSegments: segments,
+      queryParameters: uri.hasQuery ? uri.queryParameters : null,
+    ).toString();
   }
 
   /// The intent for [uri], or null for paths the app does not open itself
@@ -81,6 +97,21 @@ class DeepLinkParser {
     }
     if (s.length == 1 && s[0] == _kSharedProfilePath) {
       return _shared(DeepLinkKind.sharedProfile, sharedId);
+    }
+    if (s.length == 1 && s[0] == _kSubUserPath) {
+      final email = decodeInviteEmail(uri.queryParameters['email_id'] ?? '');
+      return email == null
+          ? null
+          : DeepLinkIntent(DeepLinkKind.subUserPassword, email);
+    }
+    if (s.length == 2 && s[0] == 'professional' && s[1] == 'community') {
+      return DeepLinkIntent(
+        DeepLinkKind.community,
+        CommunitySso(
+          sso: uri.queryParameters['sso'] ?? '',
+          sig: uri.queryParameters['sig'] ?? '',
+        ),
+      );
     }
     if (s.length == 4 &&
         s[0] == 'professional' &&
@@ -98,6 +129,24 @@ class DeepLinkParser {
       return _pool(s[2]);
     }
     return null;
+  }
+
+  /// The email of a sub-user invite: `email_id` is the web's `encodeBase64`
+  /// (UTF-8 then base64). A `+` turned into a space by the query is restored.
+  /// Null when it is not base64 of a plausible email.
+  static String? decodeInviteEmail(String raw) {
+    final text = raw
+        .trim()
+        .replaceAll(' ', '+')
+        .replaceAll('-', '+')
+        .replaceAll('_', '/');
+    if (text.isEmpty) return null;
+    try {
+      final email = utf8.decode(base64.decode(base64.normalize(text))).trim();
+      return RegExp(r'^[^@\s]+@[^@\s]+$').hasMatch(email) ? email : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   DeepLinkIntent? _shared(DeepLinkKind kind, String id) =>
@@ -148,6 +197,17 @@ class DeepLinkParser {
           EmployerRoutes.poolProfile,
           arguments: value,
           role: UserRole.employer,
+        ),
+        DeepLinkKind.subUserPassword => DeepLinkTarget.publicRoute(
+          AppRoutes.resetPassword,
+          arguments: value,
+          id: '$value',
+        ),
+        DeepLinkKind.community => DeepLinkTarget.route(
+          AppRoutes.community,
+          arguments: value is CommunitySso && value.hasHandshake ? value : null,
+          role: UserRole.professional,
+          id: value is CommunitySso ? value.sig : null,
         ),
         _ => null,
       };

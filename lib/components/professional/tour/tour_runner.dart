@@ -39,6 +39,7 @@ class TourRunner extends StatefulWidget {
 
 class _TourRunnerState extends State<TourRunner> {
   TutorialCoachMark? _tour;
+  List<TourStep> _steps = const [];
   bool _isStarting = false;
   bool _isDismissing = false;
 
@@ -67,17 +68,16 @@ class _TourRunnerState extends State<TourRunner> {
 
   Future<void> _start() async {
     _isStarting = true;
-    final ready = await waitForTourTargets(widget.steps);
+    final steps = await waitForAvailableTourSteps(widget.steps);
     _isStarting = false;
-    if (!ready || !mounted || !widget.isActive) return;
+    if (steps.isEmpty || !mounted || !widget.isActive) return;
+    _steps = steps;
     final screen = MediaQuery.sizeOf(context);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : _kFocusDuration;
     final tour = TutorialCoachMark(
-      targets: [
-        for (var i = 0; i < widget.steps.length; i++) _buildTarget(i, screen),
-      ],
+      targets: [for (var i = 0; i < steps.length; i++) _buildTarget(i, screen)],
       hideSkip: true,
       colorShadow: AppColors.heading,
       opacityShadow: _kBackdropOpacity,
@@ -95,7 +95,7 @@ class _TourRunnerState extends State<TourRunner> {
   }
 
   TargetFocus _buildTarget(int index, Size screen) {
-    final step = widget.steps[index];
+    final step = _steps[index];
     final key = TourKeys.byId(step.target);
     final box = key?.currentContext?.findRenderObject();
     final isLower =
@@ -125,7 +125,7 @@ class _TourRunnerState extends State<TourRunner> {
             title: step.title,
             content: step.content,
             index: index,
-            total: widget.steps.length,
+            total: _steps.length,
             onNext: controller.next,
             onPrevious: controller.previous,
             onSkip: controller.skip,

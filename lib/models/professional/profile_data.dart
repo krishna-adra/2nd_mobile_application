@@ -30,6 +30,7 @@ class ProfileData {
     required this.preferences,
     required this.resumeName,
     required this.resumeUploadDate,
+    this.resumeParseError = '',
     required this.videoName,
     required this.experience,
     required this.education,
@@ -63,6 +64,7 @@ class ProfileData {
     preferences: readString(json, 'preferences'),
     resumeName: readString(json, 'resume_name'),
     resumeUploadDate: shortDate(readString(json, 'resume_upload_date')),
+    resumeParseError: readString(json, 'resume_parse_error'),
     videoName: readString(json, 'video_name'),
     experience: readList(json['experience']).map(Experience.fromJson).toList(),
     education: readList(json['education']).map(Education.fromJson).toList(),
@@ -99,6 +101,9 @@ class ProfileData {
   final String preferences;
   final String resumeName;
   final String resumeUploadDate;
+
+  /// Server message when the uploaded resume could not be parsed (empty if fine).
+  final String resumeParseError;
   final String videoName;
   final List<Experience> experience;
   final List<Education> education;

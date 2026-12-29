@@ -9,7 +9,7 @@ const double _kIconBox = 36;
 const double _kIconBoxRadius = 12;
 
 /// A plan allowance on the Home tab ("Assisted search 1/1", "Remaining posts
-/// Unlimited"): a blue icon tile with a label over its value.
+/// 1/3"): a blue icon tile with a label over its value.
 class HomeAllowanceCard extends StatelessWidget {
   const HomeAllowanceCard({
     super.key,

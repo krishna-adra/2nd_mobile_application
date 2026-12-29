@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +11,7 @@ import '../../../components/professional/jobs/job_detail_body.dart';
 import '../../../components/professional/jobs/job_detail_header.dart';
 import '../../../components/professional/profile/load_error_view.dart';
 import '../../../models/professional/job.dart';
+import '../../../services/professional/resume_apply_service.dart';
 import '../../../store/professional/job_detail_store.dart';
 import '../../../store/professional/jobs_store.dart';
 import '../../../stylesheet/app_colors.dart';
@@ -37,6 +40,8 @@ class JobDetailScreen extends StatefulWidget {
 }
 
 class _JobDetailScreenState extends State<JobDetailScreen> {
+  String _appliedResume = '';
+
   bool get _isRecommendedSource => widget.source == JobsTab.recommended;
 
   bool _wantsHint(Job? job) =>
@@ -46,6 +51,15 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    if (widget.source == JobsTab.applied) unawaited(_loadAppliedResume());
+  }
+
+  /// Applied tab: the resume file this application was made with.
+  Future<void> _loadAppliedResume() async {
+    final name = await context.read<ResumeApplyService>().usedResume(
+      widget.jobId,
+    );
+    if (mounted && name.isNotEmpty) setState(() => _appliedResume = name);
   }
 
   Future<void> _load() async {
@@ -106,6 +120,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
             job: job,
             hint: store.hintOf(job.id),
             isRecommendedSource: _isRecommendedSource,
+            appliedResume: _appliedResume,
           ),
         ),
       ),

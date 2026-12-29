@@ -21,6 +21,13 @@ class EmployerPricingService {
     return EmployerPlanStatus.fromJson(_asMap(res.requireData()));
   }
 
+  /// `/create_free_session`: starts the Free plan. Throws [ApiException]
+  /// with the server message when it is refused.
+  Future<void> createFreeSession() async {
+    final res = await _api.get(EmployerEndpoints.createFreeSession);
+    res.requireData();
+  }
+
   Future<EmployerCheckoutDetails> fetchCheckoutUser() async {
     final res = await _api.get(EmployerEndpoints.checkoutUser);
     return EmployerCheckoutDetails.fromJson(_asMap(res.requireData()));

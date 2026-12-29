@@ -41,6 +41,9 @@ abstract final class EmployerRoutes {
   static const paymentSuccess = '/employer-payment-success';
   static const paymentFailure = '/employer-payment-failure';
 
+  /// Free plan started (web: `/checkout_success?employer_free_plan=true`).
+  static const freePlanSuccess = '/employer-free-plan-success';
+
   /// Routes reachable without a token.
   static const public = {signupAccount, signupDetails, signupSuccess};
 

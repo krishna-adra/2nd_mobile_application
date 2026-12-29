@@ -42,6 +42,12 @@ abstract final class FileRules {
     prefixNameInMessages: true,
   );
 
+  /// Profile intro video: MP4 only (web `VideoUploadCard`, `accept="video/mp4"`).
+  static const profileVideo = FileRule(
+    extensions: ['mp4'],
+    invalidTypeMessage: 'Only mp4 video format is supported.',
+  );
+
   /// Profile photo (web `profile_image_support_format`).
   static const profileImage = FileRule(
     extensions: ['png', 'jpg', 'jpeg', 'heic'],

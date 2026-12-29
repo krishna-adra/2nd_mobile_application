@@ -14,6 +14,7 @@ import '../../validate/employer/employer_payment_validator.dart';
 
 const String _kExpress = 'Express';
 const String _kExpressBackendName = 'Basic';
+const String _kFreeToExpressName = 'Free To Basic';
 const String _kRazorpay = 'razorpay';
 const String _kFallbackError = 'Something went wrong. Please try again.';
 
@@ -63,6 +64,17 @@ class EmployerCheckoutStore extends ChangeNotifier {
           );
   }
 
+  /// Whether the employer is moving from the Free plan to Express.
+  bool get isFreeToExpress => _status.isFreePlan && _plan == _kExpress;
+
+  /// Plan name the backend expects: Express is `Basic`, and Free to Express is
+  /// `Free To Basic` (web `buildCheckoutPayload`).
+  String get backendPlanName => isFreeToExpress
+      ? _kFreeToExpressName
+      : _plan == _kExpress
+      ? _kExpressBackendName
+      : _plan;
+
   /// The plan, amount and period of the order, for the payment result screens.
   PaymentSummaryInfo get paymentSummary {
     final order = quote;
@@ -70,7 +82,9 @@ class EmployerCheckoutStore extends ChangeNotifier {
     return PaymentSummaryInfo(
       plan: _plan,
       amount: order == null ? '' : currency.format(order.total),
-      billingPeriod: isOneTime ? 'One time' : '$_years ${_years == 1 ? 'year' : 'years'}',
+      billingPeriod: isOneTime
+          ? 'One time'
+          : '$_years ${_years == 1 ? 'year' : 'years'}',
       gateway: _status.gateway,
     );
   }
@@ -166,7 +180,7 @@ class EmployerCheckoutStore extends ChangeNotifier {
       notifyListeners();
       return null;
     }
-    final backendPlan = _plan == _kExpress ? _kExpressBackendName : _plan;
+    final backendPlan = backendPlanName;
     final gateway = _status.gateway;
     _submitting = true;
     notifyListeners();
@@ -190,7 +204,8 @@ class EmployerCheckoutStore extends ChangeNotifier {
           'user_role': userRole,
         },
         usesRazorpayCheckout:
-            gateway == _kRazorpay && backendPlan != _kExpressBackendName,
+            gateway == _kRazorpay &&
+            !backendPlan.toLowerCase().contains('basic'),
       );
     } on ApiException catch (e) {
       _error = e.message.isEmpty ? _kFallbackError : e.message;

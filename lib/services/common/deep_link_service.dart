@@ -12,7 +12,10 @@ import 'shared_link_resolver.dart';
 
 const Duration _kRepeatWindow = Duration(seconds: 2);
 const String _kInvalidLink = 'This link is not valid or could not be opened.';
-const Set<String> _kHeldRoutes = {EmployerRoutes.pricing, EmployerRoutes.checkout};
+const Set<String> _kHeldRoutes = {
+  EmployerRoutes.pricing,
+  EmployerRoutes.checkout,
+};
 
 /// Opens web links (App Links and the `secondcareers://` fallback) inside the
 /// app. It is a [NavigatorObserver] so it knows when the app is ready: a link
@@ -67,7 +70,11 @@ class DeepLinkService extends NavigatorObserver {
     final text = uri.toString();
     final now = DateTime.now();
     final last = _lastAt;
-    if (text == _lastUri && last != null && now.difference(last) < _kRepeatWindow) return;
+    if (text == _lastUri &&
+        last != null &&
+        now.difference(last) < _kRepeatWindow) {
+      return;
+    }
     _lastUri = text;
     _lastAt = now;
 
@@ -93,7 +100,9 @@ class DeepLinkService extends NavigatorObserver {
     Object? value = intent.value;
     if (kind == DeepLinkKind.sharedJob || kind == DeepLinkKind.sharedProfile) {
       value = await resolver.resolve(intent);
-      kind = kind == DeepLinkKind.sharedJob ? DeepLinkKind.job : DeepLinkKind.poolProfile;
+      kind = kind == DeepLinkKind.sharedJob
+          ? DeepLinkKind.job
+          : DeepLinkKind.poolProfile;
     }
     final target = value == null ? null : DeepLinkParser.targetFor(kind, value);
     if (target == null) showMessage(_kInvalidLink);
@@ -101,13 +110,16 @@ class DeepLinkService extends NavigatorObserver {
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _scheduleDispatch();
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _scheduleDispatch();
 
   @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _scheduleDispatch();
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) =>
+      _scheduleDispatch();
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _scheduleDispatch();
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _scheduleDispatch();
 
   void _scheduleDispatch() {
     if (_pending == null) return;
@@ -138,20 +150,39 @@ class DeepLinkService extends NavigatorObserver {
       openExternal(url);
       return;
     }
+    if (target.isPublic) {
+      _pending = null;
+      if (_activeKey == target.key) return;
+      _activeKey = target.key;
+      unawaited(
+        navigator
+            .pushNamed<void>(target.route!, arguments: target.arguments)
+            .whenComplete(() => _activeKey = null),
+      );
+      return;
+    }
     if (!isSignedIn()) return _askToSignIn(navigator, top);
-    final isAuthScreen = top != null && (AppRoutes.public.contains(top) || EmployerRoutes.public.contains(top));
+    final isAuthScreen =
+        top != null &&
+        (AppRoutes.public.contains(top) || EmployerRoutes.public.contains(top));
     if (isAuthScreen || _kHeldRoutes.contains(top)) return;
 
     _pending = null;
     if (target.role != currentRole()) {
-      showMessage(target.role == UserRole.employer
-          ? 'This link is for employers. Sign in with an employer account to open it.'
-          : 'This link is for professionals. Sign in with a professional account to open it.');
+      showMessage(
+        target.role == UserRole.employer
+            ? 'This link is for employers. Sign in with an employer account to open it.'
+            : 'This link is for professionals. Sign in with a professional account to open it.',
+      );
       return;
     }
     if (_activeKey == target.key) return;
     _activeKey = target.key;
-    unawaited(navigator.pushNamed<void>(target.route!, arguments: target.arguments).whenComplete(() => _activeKey = null));
+    unawaited(
+      navigator
+          .pushNamed<void>(target.route!, arguments: target.arguments)
+          .whenComplete(() => _activeKey = null),
+    );
   }
 
   void _askToSignIn(NavigatorState navigator, String? top) {

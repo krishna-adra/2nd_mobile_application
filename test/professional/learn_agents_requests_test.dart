@@ -106,11 +106,12 @@ void main() {
     });
 
     test('search start posts the web payload; polling is a GET with search_id', () async {
-      backend.replies['/professional_job_recommendations'] = (r) => {'error_code': 0, 'data': {'search_id': 'z'}};
-      await service.startSearch({'isFromProfile': false, 'session_id': 's1', 'chatbot_type': 'response_api', 'processor': 'response_api'});
+      backend.replies['/job_scout_search'] = (r) => {'error_code': 0, 'data': {'search_id': 'z'}};
+      await service.startSearch(sessionId: 's1', fromProfile: false);
       await service.pollSearch('z');
       expect(backend.requests[0].method, 'POST');
-      expect(backend.requests[0].json['processor'], 'response_api');
+      expect(backend.requests[0].path, '/job_scout_search');
+      expect(backend.requests[0].json, {'session_id': 's1', 'isFromProfile': false});
       expect(backend.requests[1].method, 'GET');
       expect(backend.requests[1].query, {'search_id': 'z'});
     });
