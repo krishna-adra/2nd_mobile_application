@@ -1,7 +1,7 @@
 name: Pipeline
 
 # One workflow, jobs chosen by trigger:
-#   pull request / push to main  -> checks + Android debug build
+#   pull request / push to main  -> checks + Android debug build (main also gets a version tag)
 #   tag v*                       -> checks + signed AAB -> Google Play (internal)
 #   manual (Run workflow)        -> checks, plus optional Android release / iOS compile check
 on:
@@ -59,6 +59,41 @@ jobs:
       # - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+
+  # Every green push to main gets the next version tag (vMAJOR.MINOR.PATCH): the pubspec version
+  # when it is newer than the latest tag, otherwise the latest tag with the patch number + 1.
+  # A tag pushed by GITHUB_TOKEN does not start the release job. To ship it to Google Play, run
+  # Pipeline manually on that tag with release_android ticked, or push a tag yourself.
+  tag-version:
+    name: Tag version
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create next version tag
+        run: |
+          set -euo pipefail
+          if [ -n "$(git tag --points-at HEAD)" ]; then
+            echo "HEAD already tagged: $(git tag --points-at HEAD | tr '\n' ' ')"; exit 0
+          fi
+          pub=$(grep '^version:' pubspec.yaml | sed -E 's/version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          latest=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n1)
+          if [ -z "$latest" ] || [ "$(printf '%s\n%s\n' "$latest" "$pub" | sort -V | tail -n1)" = "$pub" ] && [ "$pub" != "$latest" ]; then
+            next="$pub"
+          else
+            next="${latest%.*}.$(( ${latest##*.} + 1 ))"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$next" -m "Release v$next"
+          git push origin "v$next"
+          echo "Tagged v$next" >> "$GITHUB_STEP_SUMMARY"
 
   android-debug-build:
     name: Android debug build
